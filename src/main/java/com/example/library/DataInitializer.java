@@ -16,8 +16,10 @@ import com.example.library.service.IdGenerator;
 import com.example.library.service.LibraryService;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -30,6 +32,7 @@ public class DataInitializer implements CommandLineRunner {
     private final CrudRepository<Reservation> reservationRepository;
     private final CrudRepository<Member> memberRepository;
     private final IdGenerator idGenerator;
+    private final Environment environment;
 
     public DataInitializer(
             LibraryService libraryService,
@@ -39,7 +42,8 @@ public class DataInitializer implements CommandLineRunner {
             CrudRepository<Loan> loanRepository,
             CrudRepository<Reservation> reservationRepository,
             CrudRepository<Member> memberRepository,
-            IdGenerator idGenerator) {
+            IdGenerator idGenerator,
+            Environment environment) {
         this.libraryService = libraryService;
         this.catalogService = catalogService;
         this.circulationService = circulationService;
@@ -48,13 +52,13 @@ public class DataInitializer implements CommandLineRunner {
         this.reservationRepository = reservationRepository;
         this.memberRepository = memberRepository;
         this.idGenerator = idGenerator;
+        this.environment = environment;
     }
 
     @Override
     public void run(String... args) {
-        if (!libraryService.findAllLibraries().isEmpty()) {
-            return;
-        }
+        boolean isMemoryProfile = Arrays.asList(environment.getActiveProfiles()).contains("memory");
+        if (!isMemoryProfile && !libraryService.findAllLibraries().isEmpty()) return;
 
         // 10 Libraries (last library has no members/items for easy delete testing)
         String[][] libData = {
@@ -70,9 +74,7 @@ public class DataInitializer implements CommandLineRunner {
             {"Digital Annex Branch", "Bd. 21 Decembrie 1989 104"}
         };
         List<Library> libs = new ArrayList<>();
-        for (String[] l : libData) {
-            libs.add(libraryService.saveLibrary(new Library(null, l[0], l[1])));
-        }
+        for (String[] l : libData) libs.add(libraryService.createLibrary(new Library(null, l[0], l[1])));
 
         // 10 Authors (last author has no linked books for easy delete testing)
         String[] authorNames = {
@@ -88,9 +90,7 @@ public class DataInitializer implements CommandLineRunner {
             "Bjarne Stroustrup"
         };
         List<Author> authors = new ArrayList<>();
-        for (String name : authorNames) {
-            authors.add(catalogService.saveAuthor(new Author(null, name)));
-        }
+        for (String name : authorNames) authors.add(catalogService.createAuthor(new Author(null, name)));
 
         // 10 Books + 2 Magazines = 12 Publications (last book has no copies)
         Object[][] bookData = {
@@ -106,27 +106,17 @@ public class DataInitializer implements CommandLineRunner {
             {"The C++ Programming Language", "978-0321563842", 1376}
         };
         List<BookDetails> books = new ArrayList<>();
-        for (Object[] b : bookData) {
-            books.add(catalogService.saveBook(new BookDetails(null, (String) b[0], (String) b[1], (Integer) b[2])));
-        }
-        catalogService.saveMagazine(new MagazineDetails(null, "Nature Vol. 612", "Springer Nature", 612));
-        catalogService.saveMagazine(new MagazineDetails(null, "IEEE Software Vol. 41", "IEEE Computer Society", 41));
+        for (Object[] b : bookData)
+            books.add(catalogService.createBook(new BookDetails(null, (String) b[0], (String) b[1], (Integer) b[2])));
+        catalogService.createMagazine(new MagazineDetails(null, "Nature Vol. 612", "Springer Nature", 612));
+        catalogService.createMagazine(new MagazineDetails(null, "IEEE Software Vol. 41", "IEEE Computer Society", 41));
 
         // 10 BookAuthor links
         int[][] linkIndices = {
             {0, 0}, {1, 1}, {2, 2}, {3, 3}, {4, 4},
             {5, 5}, {6, 6}, {7, 7}, {8, 8}, {7, 3}
         };
-        for (int[] lk : linkIndices) {
-            BookDetails book = books.get(lk[0]);
-            Author author = authors.get(lk[1]);
-            BookAuthor savedLink = bookAuthorRepository.save(
-                    new BookAuthor(idGenerator.generateId("ba"), book.getId(), author.getId()));
-            book.getBookAuthors().add(savedLink);
-            catalogService.saveBook(book);
-            author.getBooks().add(savedLink);
-            catalogService.saveAuthor(author);
-        }
+        for (int[] lk : linkIndices) catalogService.linkAuthor(books.get(lk[0]).getId(), authors.get(lk[1]).getId());
 
         // 14 ReadableItems across books 0..8 and libraries 0..8
         Object[][] copyData = {
