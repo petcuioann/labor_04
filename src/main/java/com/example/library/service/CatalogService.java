@@ -12,6 +12,7 @@ import com.example.library.model.Reservation;
 import com.example.library.repository.CrudRepository;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,6 +24,7 @@ public class CatalogService {
     private final CrudRepository<Library> libraries;
     private final CrudRepository<Loan> loans;
     private final CrudRepository<Reservation> reservations;
+    private final IdGenerator idGenerator;
 
     public CatalogService(
             CrudRepository<Publication> publications,
@@ -32,6 +34,19 @@ public class CatalogService {
             CrudRepository<Library> libraries,
             CrudRepository<Loan> loans,
             CrudRepository<Reservation> reservations) {
+        this(publications, items, authors, bookAuthors, libraries, loans, reservations, new IdGenerator());
+    }
+
+    @Autowired
+    public CatalogService(
+            CrudRepository<Publication> publications,
+            CrudRepository<ReadableItem> items,
+            CrudRepository<Author> authors,
+            CrudRepository<BookAuthor> bookAuthors,
+            CrudRepository<Library> libraries,
+            CrudRepository<Loan> loans,
+            CrudRepository<Reservation> reservations,
+            IdGenerator idGenerator) {
         this.publications = publications;
         this.items = items;
         this.authors = authors;
@@ -39,10 +54,13 @@ public class CatalogService {
         this.libraries = libraries;
         this.loans = loans;
         this.reservations = reservations;
+        this.idGenerator = idGenerator;
     }
 
     public BookDetails saveBook(BookDetails book) {
-        if (book.getId() != null && !book.getId().isBlank()) {
+        if (book.getId() == null || book.getId().isBlank()) {
+            book.setId(idGenerator.generateId("book"));
+        } else {
             Publication existing = publications.findById(book.getId());
             if (existing != null && existing != book) {
                 if (book.getCopies().isEmpty()) {
@@ -58,7 +76,9 @@ public class CatalogService {
     }
 
     public MagazineDetails saveMagazine(MagazineDetails magazine) {
-        if (magazine.getId() != null && !magazine.getId().isBlank()) {
+        if (magazine.getId() == null || magazine.getId().isBlank()) {
+            magazine.setId(idGenerator.generateId("mag"));
+        } else {
             Publication existing = publications.findById(magazine.getId());
             if (existing != null && existing != magazine && magazine.getCopies().isEmpty()) {
                 magazine.getCopies().addAll(existing.getCopies());
@@ -122,6 +142,9 @@ public class CatalogService {
     }
 
     public ReadableItem addCopy(ReadableItem item, String libraryId) {
+        if (item.getId() == null || item.getId().isBlank()) {
+            item.setId(idGenerator.generateId("item"));
+        }
         if (item.getStatus() == null) {
             item.setStatus(ReadableItem.Status.AVAILABLE);
         }
@@ -245,7 +268,9 @@ public class CatalogService {
     }
 
     public Author saveAuthor(Author author) {
-        if (author.getId() != null && !author.getId().isBlank()) {
+        if (author.getId() == null || author.getId().isBlank()) {
+            author.setId(idGenerator.generateId("auth"));
+        } else {
             Author existing = authors.findById(author.getId());
             if (existing != null && existing != author && author.getBooks().isEmpty()) {
                 author.getBooks().addAll(existing.getBooks());
@@ -288,7 +313,7 @@ public class CatalogService {
                 return existing;
             }
         }
-        BookAuthor savedLink = bookAuthors.save(new BookAuthor(null, bookId, authorId));
+        BookAuthor savedLink = bookAuthors.save(new BookAuthor(idGenerator.generateId("ba"), bookId, authorId));
         book.getBookAuthors().add(savedLink);
         publications.save(book);
 

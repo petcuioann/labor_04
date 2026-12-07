@@ -10,6 +10,7 @@ import com.example.library.repository.CrudRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -20,6 +21,7 @@ public class CirculationService {
     private final CrudRepository<ReadableItem> items;
     private final CrudRepository<Publication> publications;
     private final CrudRepository<Library> libraries;
+    private final IdGenerator idGenerator;
 
     public CirculationService(
             CrudRepository<Loan> loans,
@@ -28,12 +30,25 @@ public class CirculationService {
             CrudRepository<ReadableItem> items,
             CrudRepository<Publication> publications,
             CrudRepository<Library> libraries) {
+        this(loans, reservations, members, items, publications, libraries, new IdGenerator());
+    }
+
+    @Autowired
+    public CirculationService(
+            CrudRepository<Loan> loans,
+            CrudRepository<Reservation> reservations,
+            CrudRepository<Member> members,
+            CrudRepository<ReadableItem> items,
+            CrudRepository<Publication> publications,
+            CrudRepository<Library> libraries,
+            IdGenerator idGenerator) {
         this.loans = loans;
         this.reservations = reservations;
         this.members = members;
         this.items = items;
         this.publications = publications;
         this.libraries = libraries;
+        this.idGenerator = idGenerator;
     }
 
     private void saveAndSyncItem(ReadableItem item) {
@@ -87,7 +102,7 @@ public class CirculationService {
         item.setStatus(ReadableItem.Status.RESERVED);
         saveAndSyncItem(item);
 
-        Reservation reservation = new Reservation(null, memberId, itemId, LocalDate.now());
+        Reservation reservation = new Reservation(idGenerator.generateId("res"), memberId, itemId, LocalDate.now());
         Reservation savedReservation = reservations.save(reservation);
         syncMemberReservation(member, savedReservation);
         return savedReservation;
@@ -212,7 +227,7 @@ public class CirculationService {
             return null;
         }
 
-        Loan loan = new Loan(null, memberId, LocalDate.now(), dueDate);
+        Loan loan = new Loan(idGenerator.generateId("loan"), memberId, LocalDate.now(), dueDate);
         loan.getItems().addAll(borrowedItems);
         Loan savedLoan = loans.save(loan);
         syncMemberLoan(member, savedLoan);

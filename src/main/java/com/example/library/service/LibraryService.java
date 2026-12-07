@@ -7,6 +7,7 @@ import com.example.library.model.Reservation;
 import com.example.library.repository.CrudRepository;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,20 +16,34 @@ public class LibraryService {
     private final CrudRepository<Member> members;
     private final CrudRepository<Loan> loans;
     private final CrudRepository<Reservation> reservations;
+    private final IdGenerator idGenerator;
 
     public LibraryService(
             CrudRepository<Library> libraries,
             CrudRepository<Member> members,
             CrudRepository<Loan> loans,
             CrudRepository<Reservation> reservations) {
+        this(libraries, members, loans, reservations, new IdGenerator());
+    }
+
+    @Autowired
+    public LibraryService(
+            CrudRepository<Library> libraries,
+            CrudRepository<Member> members,
+            CrudRepository<Loan> loans,
+            CrudRepository<Reservation> reservations,
+            IdGenerator idGenerator) {
         this.libraries = libraries;
         this.members = members;
         this.loans = loans;
         this.reservations = reservations;
+        this.idGenerator = idGenerator;
     }
 
     public Library saveLibrary(Library library) {
-        if (library.getId() != null && !library.getId().isBlank()) {
+        if (library.getId() == null || library.getId().isBlank()) {
+            library.setId(idGenerator.generateId("lib"));
+        } else {
             Library existing = libraries.findById(library.getId());
             if (existing != null && existing != library) {
                 if (library.getMembers().isEmpty()) {
@@ -68,7 +83,9 @@ public class LibraryService {
 
     public Member registerMember(Member member) {
         String oldLibraryId = null;
-        if (member.getId() != null && !member.getId().isBlank()) {
+        if (member.getId() == null || member.getId().isBlank()) {
+            member.setId(idGenerator.generateId("mem"));
+        } else {
             Member existing = members.findById(member.getId());
             if (existing != null && existing != member) {
                 oldLibraryId = existing.getLibraryId();
