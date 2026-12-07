@@ -11,6 +11,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.Objects;
 
 @Entity
@@ -24,12 +27,16 @@ public class ReadableItem implements Identifiable {
     @Id
     @Column(name = "id", length = 64)
     private String id;
+    @NotBlank(message = "Publication must be selected")
     @Column(name = "publication_id", length = 64, nullable = false)
     private String publicationId;
     @Column(name = "library_id", length = 64)
     private String libraryId;
+    @NotBlank(message = "Barcode is required")
+    @Size(min = 2, max = 50, message = "Barcode must be between 2 and 50 characters")
     @Column(nullable = false)
     private String barcode;
+    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.AVAILABLE;

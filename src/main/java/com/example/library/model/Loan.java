@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,10 +28,13 @@ public class Loan implements Identifiable {
     @Id
     @Column(name = "id", length = 64)
     private String id;
+    @NotBlank(message = "Member must be selected")
     @Column(name = "member_id", length = 64, nullable = false)
     private String memberId;
+    @NotNull(message = "Loan date is required")
     @Column(name = "loan_date", nullable = false)
     private LocalDate date;
+    @NotNull(message = "Due date is required")
     @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
     @Column(name = "return_date")

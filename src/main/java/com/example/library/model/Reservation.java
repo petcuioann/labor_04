@@ -11,6 +11,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -25,12 +27,16 @@ public class Reservation implements Identifiable {
     @Id
     @Column(name = "id", length = 64)
     private String id;
+    @NotBlank(message = "Member must be selected")
     @Column(name = "member_id", length = 64, nullable = false)
     private String memberId;
+    @NotBlank(message = "Readable item must be selected")
     @Column(name = "readable_item_id", length = 64, nullable = false)
     private String readableItemId;
+    @NotNull(message = "Reservation date is required")
     @Column(name = "reservation_date", nullable = false)
     private LocalDate date;
+    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.ACTIVE;

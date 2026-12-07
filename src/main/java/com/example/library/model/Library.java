@@ -7,6 +7,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -20,8 +22,12 @@ public class Library implements Identifiable {
     @Id
     @Column(name = "id", length = 64)
     private String id;
+    @NotBlank(message = "Library name is required")
+    @Size(min = 2, max = 120, message = "Library name must be between 2 and 120 characters")
     @Column(nullable = false)
     private String name;
+    @NotBlank(message = "Address is required")
+    @Size(min = 3, max = 200, message = "Address must be between 3 and 200 characters")
     @Column(nullable = false)
     private String address;
     @OneToMany(mappedBy = "library", fetch = FetchType.EAGER)

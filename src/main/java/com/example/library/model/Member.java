@@ -10,6 +10,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -23,10 +26,15 @@ public class Member implements Identifiable {
     @Id
     @Column(name = "id", length = 64)
     private String id;
+    @NotBlank(message = "Member name is required")
+    @Size(min = 2, max = 100, message = "Member name must be between 2 and 100 characters")
     @Column(nullable = false)
     private String name;
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email format is invalid")
     @Column(nullable = false)
     private String email;
+    @NotBlank(message = "Library must be selected")
     @Column(name = "library_id", length = 64)
     private String libraryId;
     @ManyToOne(fetch = FetchType.LAZY)
