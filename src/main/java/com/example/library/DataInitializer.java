@@ -147,16 +147,16 @@ public class DataInitializer implements CommandLineRunner {
 
         // 10 Members (mem-10 has no loans or reservations)
         String[][] members = {
-            {"mem-1", "Ioan Petcu", "ioan.petcu@stud.ubbcluj.ro", "lib-1"},
-            {"mem-2", "Andrei Emanuel", "andrei.emanuel@stud.ubbcluj.ro", "lib-1"},
-            {"mem-3", "Dan Baraian", "dan.baraian@stud.ubbcluj.ro", "lib-2"},
-            {"mem-4", "Daria Stan", "daria.stan@stud.ubbcluj.ro", "lib-2"},
-            {"mem-5", "Alexia Badeu", "alexia.badeu@stud.ubbcluj.ro", "lib-3"},
-            {"mem-6", "Iancu de Hunedoara", "iancu.hunedoara@stud.ubbcluj.ro", "lib-4"},
-            {"mem-7", "Gabriel Mircea", "gabriel.mircea@stud.ubbcluj.ro", "lib-5"},
-            {"mem-8", "Maria Ionescu", "maria.ionescu@stud.ubbcluj.ro", "lib-6"},
-            {"mem-9", "Vlad Popescu", "vlad.popescu@stud.ubbcluj.ro", "lib-7"},
-            {"mem-10", "Elena Dumitrescu", "elena.dumitrescu@stud.ubbcluj.ro", "lib-8"}
+            {"mem-1", "Alice Martin", "alice.martin@example.org", "lib-1"},
+            {"mem-2", "Bob Carter", "bob.carter@example.org", "lib-1"},
+            {"mem-3", "Clara Novak", "clara.novak@example.org", "lib-2"},
+            {"mem-4", "David Reed", "david.reed@example.org", "lib-2"},
+            {"mem-5", "Emma Clark", "emma.clark@example.org", "lib-3"},
+            {"mem-6", "Frank Miller", "frank.miller@example.org", "lib-4"},
+            {"mem-7", "Grace Evans", "grace.evans@example.org", "lib-5"},
+            {"mem-8", "Henry Brooks", "henry.brooks@example.org", "lib-6"},
+            {"mem-9", "Iris Bennett", "iris.bennett@example.org", "lib-7"},
+            {"mem-10", "Jack Foster", "jack.foster@example.org", "lib-8"}
         };
         for (String[] m : members) {
             libraryService.registerMember(new Member(m[0], m[1].trim(), m[2], m[3]));

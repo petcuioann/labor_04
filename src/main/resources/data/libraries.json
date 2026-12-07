@@ -4,8 +4,8 @@
   "address" : "Str. Clinicilor 2",
   "members" : [ {
     "id" : "mem-1",
-    "name" : "Ioan Petcu",
-    "email" : "ioan.petcu@stud.ubbcluj.ro",
+    "name" : "Alice Martin",
+    "email" : "alice.martin@example.org",
     "libraryId" : "lib-1",
     "reservations" : [ {
       "id" : "res-1",
@@ -30,8 +30,8 @@
     } ]
   }, {
     "id" : "mem-2",
-    "name" : "Andrei Emanuel",
-    "email" : "andrei.emanuel@stud.ubbcluj.ro",
+    "name" : "Bob Carter",
+    "email" : "bob.carter@example.org",
     "libraryId" : "lib-1",
     "reservations" : [ {
       "id" : "res-2",
@@ -77,8 +77,8 @@
   "address" : "Str. Mihail Kogalniceanu 1",
   "members" : [ {
     "id" : "mem-3",
-    "name" : "Dan Baraian",
-    "email" : "dan.baraian@stud.ubbcluj.ro",
+    "name" : "Clara Novak",
+    "email" : "clara.novak@example.org",
     "libraryId" : "lib-2",
     "reservations" : [ {
       "id" : "res-3",
@@ -103,8 +103,8 @@
     } ]
   }, {
     "id" : "mem-4",
-    "name" : "Daria Stan",
-    "email" : "daria.stan@stud.ubbcluj.ro",
+    "name" : "David Reed",
+    "email" : "david.reed@example.org",
     "libraryId" : "lib-2",
     "reservations" : [ {
       "id" : "res-4",
@@ -150,8 +150,8 @@
   "address" : "Str. Observatorului 34",
   "members" : [ {
     "id" : "mem-5",
-    "name" : "Alexia Badeu",
-    "email" : "alexia.badeu@stud.ubbcluj.ro",
+    "name" : "Emma Clark",
+    "email" : "emma.clark@example.org",
     "libraryId" : "lib-3",
     "reservations" : [ {
       "id" : "res-5",
@@ -192,8 +192,8 @@
   "address" : "Str. Bogdan Petriceicu Hasdeu 45",
   "members" : [ {
     "id" : "mem-6",
-    "name" : "Iancu de Hunedoara",
-    "email" : "iancu.hunedoara@stud.ubbcluj.ro",
+    "name" : "Frank Miller",
+    "email" : "frank.miller@example.org",
     "libraryId" : "lib-4",
     "reservations" : [ {
       "id" : "res-6",
@@ -229,8 +229,8 @@
   "address" : "Str. Arany Janos 11",
   "members" : [ {
     "id" : "mem-7",
-    "name" : "Gabriel Mircea",
-    "email" : "gabriel.mircea@stud.ubbcluj.ro",
+    "name" : "Grace Evans",
+    "email" : "grace.evans@example.org",
     "libraryId" : "lib-5",
     "reservations" : [ {
       "id" : "res-7",
@@ -266,8 +266,8 @@
   "address" : "Str. Napoca 15",
   "members" : [ {
     "id" : "mem-8",
-    "name" : "Maria Ionescu",
-    "email" : "maria.ionescu@stud.ubbcluj.ro",
+    "name" : "Henry Brooks",
+    "email" : "henry.brooks@example.org",
     "libraryId" : "lib-6",
     "reservations" : [ {
       "id" : "res-8",
@@ -322,8 +322,8 @@
   "address" : "Str. Horea 31",
   "members" : [ {
     "id" : "mem-9",
-    "name" : "Vlad Popescu",
-    "email" : "vlad.popescu@stud.ubbcluj.ro",
+    "name" : "Iris Bennett",
+    "email" : "iris.bennett@example.org",
     "libraryId" : "lib-7",
     "reservations" : [ {
       "id" : "res-10",
@@ -359,8 +359,8 @@
   "address" : "Str. Teodor Mihali 58",
   "members" : [ {
     "id" : "mem-10",
-    "name" : "Elena Dumitrescu",
-    "email" : "elena.dumitrescu@stud.ubbcluj.ro",
+    "name" : "Jack Foster",
+    "email" : "jack.foster@example.org",
     "libraryId" : "lib-8",
     "reservations" : [ ],
     "loans" : [ ]
