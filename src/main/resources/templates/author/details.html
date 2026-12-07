@@ -18,7 +18,30 @@
     <h1>Author Details</h1>
     <p><strong>ID:</strong> <span th:text="${author.id}"></span></p>
     <p><strong>Name:</strong> <span th:text="${author.name}"></span></p>
-    <p><strong>Linked Books Count:</strong> <span th:text="${author.books.size()}"></span></p>
+
+    <h2>Books Written (<span th:text="${books.size()}"></span>)</h2>
+    <p th:if="${books.isEmpty()}">No books linked.</p>
+    <table th:if="${!books.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>ISBN</th>
+                <th>Pages</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="book : ${books}">
+                <td th:text="${book.id}"></td>
+                <td th:text="${book.title}"></td>
+                <td th:text="${book.isbn}"></td>
+                <td th:text="${book.pageCount}"></td>
+                <td><a th:href="@{'/books/' + ${book.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/authors/' + ${author.id} + '/edit'}">Edit</a> |
         <a th:href="@{/authors}">Back to List</a>

@@ -22,7 +22,47 @@
     <p><strong>Page Count:</strong> <span th:text="${book.pageCount}"></span></p>
     <p><strong>Total Copies:</strong> <span th:text="${book.copies.size()}"></span></p>
     <p><strong>Available Copies:</strong> <span th:text="${book.availableCopies()}"></span></p>
-    <p><strong>Linked Authors Count:</strong> <span th:text="${book.bookAuthors.size()}"></span></p>
+
+    <h2>Authors (<span th:text="${authors.size()}"></span>)</h2>
+    <p th:if="${authors.isEmpty()}">No authors linked.</p>
+    <table th:if="${!authors.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="author : ${authors}">
+                <td th:text="${author.id}"></td>
+                <td th:text="${author.name}"></td>
+                <td><a th:href="@{'/authors/' + ${author.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Copies (<span th:text="${book.copies.size()}"></span>)</h2>
+    <p th:if="${book.copies.isEmpty()}">No copies registered.</p>
+    <table th:if="${!book.copies.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Barcode</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="copy : ${book.copies}">
+                <td th:text="${copy.id}"></td>
+                <td th:text="${copy.barcode}"></td>
+                <td th:text="${copy.status}"></td>
+                <td><a th:href="@{'/items/' + ${copy.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/books/' + ${book.id} + '/edit'}">Edit</a> |
         <a th:href="@{/books}">Back to List</a>

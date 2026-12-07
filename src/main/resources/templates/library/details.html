@@ -19,8 +19,51 @@
     <p><strong>ID:</strong> <span th:text="${library.id}"></span></p>
     <p><strong>Name:</strong> <span th:text="${library.name}"></span></p>
     <p><strong>Address:</strong> <span th:text="${library.address}"></span></p>
-    <p><strong>Members Count:</strong> <span th:text="${library.members.size()}"></span></p>
-    <p><strong>Readable Items Count:</strong> <span th:text="${library.readableItems.size()}"></span></p>
+
+    <h2>Members (<span th:text="${library.members.size()}"></span>)</h2>
+    <p th:if="${library.members.isEmpty()}">No members registered.</p>
+    <table th:if="${!library.members.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="member : ${library.members}">
+                <td th:text="${member.id}"></td>
+                <td th:text="${member.name}"></td>
+                <td th:text="${member.email}"></td>
+                <td><a th:href="@{'/members/' + ${member.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Readable Items (<span th:text="${library.readableItems.size()}"></span>)</h2>
+    <p th:if="${library.readableItems.isEmpty()}">No readable items.</p>
+    <table th:if="${!library.readableItems.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Barcode</th>
+                <th>Publication ID</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${library.readableItems}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.barcode}"></td>
+                <td th:text="${item.publicationId}"></td>
+                <td th:text="${item.status}"></td>
+                <td><a th:href="@{'/items/' + ${item.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/libraries/' + ${library.id} + '/edit'}">Edit</a> |
         <a th:href="@{/libraries}">Back to List</a>

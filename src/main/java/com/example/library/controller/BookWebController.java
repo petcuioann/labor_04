@@ -1,8 +1,12 @@
 package com.example.library.controller;
 
+import com.example.library.model.Author;
+import com.example.library.model.BookAuthor;
 import com.example.library.model.BookDetails;
 import com.example.library.model.Publication;
 import com.example.library.service.CatalogService;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,7 +54,13 @@ public class BookWebController {
     public String showDetails(@PathVariable String id, Model model) {
         Publication pub = catalogService.findPublication(id);
         if (!(pub instanceof BookDetails book)) return "redirect:/books";
+        List<Author> authors = new ArrayList<>();
+        for (BookAuthor link : book.getBookAuthors()) {
+            Author author = catalogService.findAuthor(link.getAuthorId());
+            if (author != null) authors.add(author);
+        }
         model.addAttribute("book", book);
+        model.addAttribute("authors", authors);
         return "book/details";
     }
 
