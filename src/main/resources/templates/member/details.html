@@ -19,9 +19,59 @@
     <p><strong>ID:</strong> <span th:text="${member.id}"></span></p>
     <p><strong>Name:</strong> <span th:text="${member.name}"></span></p>
     <p><strong>Email:</strong> <span th:text="${member.email}"></span></p>
-    <p><strong>Library ID:</strong> <span th:text="${member.libraryId}"></span></p>
-    <p><strong>Loans Count:</strong> <span th:text="${member.loans.size()}"></span></p>
-    <p><strong>Reservations Count:</strong> <span th:text="${member.reservations.size()}"></span></p>
+    <p><strong>Library:</strong>
+        <a th:if="${library != null}" th:href="@{'/libraries/' + ${library.id}}" th:text="${library.name + ' (' + library.id + ')'}"></a>
+        <span th:if="${library == null}" th:text="${member.libraryId != null ? member.libraryId : 'N/A'}"></span>
+    </p>
+
+    <h2>Loans (<span th:text="${member.loans.size()}"></span>)</h2>
+    <p th:if="${member.loans.isEmpty()}">No loans.</p>
+    <table th:if="${!member.loans.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Loan Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Items</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="loan : ${member.loans}">
+                <td th:text="${loan.id}"></td>
+                <td th:text="${loan.date}"></td>
+                <td th:text="${loan.dueDate}"></td>
+                <td th:text="${loan.returnDate != null ? loan.returnDate : 'Active'}"></td>
+                <td th:text="${loan.items.size()}"></td>
+                <td><a th:href="@{'/loans/' + ${loan.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Reservations (<span th:text="${member.reservations.size()}"></span>)</h2>
+    <p th:if="${member.reservations.isEmpty()}">No reservations.</p>
+    <table th:if="${!member.reservations.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Readable Item</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="res : ${member.reservations}">
+                <td th:text="${res.id}"></td>
+                <td><a th:href="@{'/items/' + ${res.readableItemId}}" th:text="${res.readableItemId}"></a></td>
+                <td th:text="${res.date}"></td>
+                <td th:text="${res.status}"></td>
+                <td><a th:href="@{'/reservations/' + ${res.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/members/' + ${member.id} + '/edit'}">Edit</a> |
         <a th:href="@{/members}">Back to List</a>

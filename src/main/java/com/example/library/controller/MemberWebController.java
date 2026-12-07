@@ -45,6 +45,7 @@ public class MemberWebController {
         Member member = libraryService.findMember(id);
         if (member == null) return "redirect:/members";
         model.addAttribute("member", member);
+        model.addAttribute("library", libraryService.findLibrary(member.getLibraryId()));
         return "member/details";
     }
 
