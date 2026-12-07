@@ -35,16 +35,14 @@ public class AuthorWebController {
 
     @PostMapping
     public String createAuthor(@ModelAttribute("author") Author author) {
-        catalogService.saveAuthor(author);
+        catalogService.createAuthor(author);
         return "redirect:/authors";
     }
 
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Author author = catalogService.findAuthor(id);
-        if (author == null) {
-            return "redirect:/authors";
-        }
+        if (author == null) return "redirect:/authors";
         model.addAttribute("author", author);
         return "author/details";
     }
@@ -52,9 +50,7 @@ public class AuthorWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Author author = catalogService.findAuthor(id);
-        if (author == null) {
-            return "redirect:/authors";
-        }
+        if (author == null) return "redirect:/authors";
         model.addAttribute("author", author);
         model.addAttribute("editMode", true);
         return "author/form";
@@ -62,8 +58,7 @@ public class AuthorWebController {
 
     @PostMapping("/{id}/edit")
     public String updateAuthor(@PathVariable String id, @ModelAttribute("author") Author author) {
-        author.setId(id);
-        catalogService.saveAuthor(author);
+        catalogService.updateAuthor(id, author);
         return "redirect:/authors";
     }
 

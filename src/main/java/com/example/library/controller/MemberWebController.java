@@ -43,9 +43,7 @@ public class MemberWebController {
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Member member = libraryService.findMember(id);
-        if (member == null) {
-            return "redirect:/members";
-        }
+        if (member == null) return "redirect:/members";
         model.addAttribute("member", member);
         return "member/details";
     }
@@ -53,9 +51,7 @@ public class MemberWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Member member = libraryService.findMember(id);
-        if (member == null) {
-            return "redirect:/members";
-        }
+        if (member == null) return "redirect:/members";
         model.addAttribute("member", member);
         model.addAttribute("libraries", libraryService.findAllLibraries());
         model.addAttribute("editMode", true);
@@ -64,8 +60,7 @@ public class MemberWebController {
 
     @PostMapping("/{id}/edit")
     public String updateMember(@PathVariable String id, @ModelAttribute("member") Member member) {
-        member.setId(id);
-        libraryService.registerMember(member);
+        libraryService.updateMember(id, member);
         return "redirect:/members";
     }
 

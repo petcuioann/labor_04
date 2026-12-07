@@ -41,19 +41,15 @@ public class BookWebController {
     public String createBook(
             @ModelAttribute("book") BookDetails book,
             @RequestParam(required = false) String authorId) {
-        BookDetails saved = catalogService.saveBook(book);
-        if (authorId != null && !authorId.isEmpty()) {
-            catalogService.linkAuthor(saved.getId(), authorId);
-        }
+        BookDetails saved = catalogService.createBook(book);
+        if (authorId != null && !authorId.isEmpty()) catalogService.linkAuthor(saved.getId(), authorId);
         return "redirect:/books";
     }
 
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Publication pub = catalogService.findPublication(id);
-        if (!(pub instanceof BookDetails book)) {
-            return "redirect:/books";
-        }
+        if (!(pub instanceof BookDetails book)) return "redirect:/books";
         model.addAttribute("book", book);
         return "book/details";
     }
@@ -61,9 +57,7 @@ public class BookWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Publication pub = catalogService.findPublication(id);
-        if (!(pub instanceof BookDetails book)) {
-            return "redirect:/books";
-        }
+        if (!(pub instanceof BookDetails book)) return "redirect:/books";
         String selectedAuthorId = book.getBookAuthors().isEmpty()
                 ? ""
                 : book.getBookAuthors().get(0).getAuthorId();
@@ -79,8 +73,7 @@ public class BookWebController {
             @PathVariable String id,
             @ModelAttribute("book") BookDetails book,
             @RequestParam(required = false) String authorId) {
-        book.setId(id);
-        catalogService.saveBook(book);
+        catalogService.updateBook(id, book);
         catalogService.updateBookPrimaryAuthor(id, authorId);
         return "redirect:/books";
     }

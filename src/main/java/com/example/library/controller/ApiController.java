@@ -86,9 +86,7 @@ public class ApiController {
     }
 
     @PostMapping("/libraries")
-    public Library createLibrary(@RequestBody Library library) {
-        return libraryService.saveLibrary(library);
-    }
+    public Library createLibrary(@RequestBody Library library) { return libraryService.createLibrary(library); }
 
     @DeleteMapping("/libraries/{id}")
     public boolean deleteLibrary(@PathVariable String id) {
@@ -139,9 +137,7 @@ public class ApiController {
     }
 
     @PostMapping("/books")
-    public BookDetails createBook(@RequestBody BookDetails book) {
-        return catalogService.saveBook(book);
-    }
+    public BookDetails createBook(@RequestBody BookDetails book) { return catalogService.createBook(book); }
 
     @GetMapping("/magazines")
     public List<MagazineDetails> magazines() {
@@ -149,9 +145,7 @@ public class ApiController {
     }
 
     @PostMapping("/magazines")
-    public MagazineDetails createMagazine(@RequestBody MagazineDetails magazine) {
-        return catalogService.saveMagazine(magazine);
-    }
+    public MagazineDetails createMagazine(@RequestBody MagazineDetails magazine) { return catalogService.createMagazine(magazine); }
 
     @GetMapping("/items")
     public List<ReadableItem> items(@RequestParam(required = false) ReadableItem.Status status) {
@@ -187,9 +181,7 @@ public class ApiController {
     }
 
     @PostMapping("/authors")
-    public Author createAuthor(@RequestBody Author author) {
-        return catalogService.saveAuthor(author);
-    }
+    public Author createAuthor(@RequestBody Author author) { return catalogService.createAuthor(author); }
 
     @DeleteMapping("/authors/{id}")
     public boolean deleteAuthor(@PathVariable String id) {

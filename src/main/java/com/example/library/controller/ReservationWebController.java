@@ -47,17 +47,21 @@ public class ReservationWebController {
     }
 
     @PostMapping
-    public String createReservation(@ModelAttribute("reservation") Reservation reservation) {
-        circulationService.reserve(reservation.getMemberId(), reservation.getReadableItemId());
+    public String createReservation(
+            @ModelAttribute("reservation") Reservation reservation,
+            RedirectAttributes redirectAttributes) {
+        try {
+            circulationService.reserve(reservation.getMemberId(), reservation.getReadableItemId());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/reservations";
     }
 
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Reservation reservation = circulationService.findReservation(id);
-        if (reservation == null) {
-            return "redirect:/reservations";
-        }
+        if (reservation == null) return "redirect:/reservations";
         model.addAttribute("reservation", reservation);
         return "reservation/details";
     }
@@ -65,9 +69,7 @@ public class ReservationWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Reservation reservation = circulationService.findReservation(id);
-        if (reservation == null) {
-            return "redirect:/reservations";
-        }
+        if (reservation == null) return "redirect:/reservations";
         model.addAttribute("reservation", reservation);
         model.addAttribute("members", libraryService.findAllMembers());
         model.addAttribute("availableItems", catalogService.findAllItems());
@@ -79,9 +81,14 @@ public class ReservationWebController {
     @PostMapping("/{id}/edit")
     public String updateReservation(
             @PathVariable String id,
-            @ModelAttribute("reservation") Reservation reservation) {
-        reservation.setId(id);
-        circulationService.updateReservation(reservation);
+            @ModelAttribute("reservation") Reservation reservation,
+            RedirectAttributes redirectAttributes) {
+        try {
+            reservation.setId(id);
+            circulationService.updateReservation(reservation);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/reservations";
     }
 

@@ -52,17 +52,20 @@ public class LoanWebController {
     public String createLoan(
             @RequestParam String memberId,
             @RequestParam(required = false) List<String> itemIds,
-            @RequestParam LocalDate dueDate) {
-        circulationService.borrow(memberId, itemIds, dueDate);
+            @RequestParam LocalDate dueDate,
+            RedirectAttributes redirectAttributes) {
+        try {
+            circulationService.borrow(memberId, itemIds, dueDate);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/loans";
     }
 
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Loan loan = circulationService.findLoan(id);
-        if (loan == null) {
-            return "redirect:/loans";
-        }
+        if (loan == null) return "redirect:/loans";
         model.addAttribute("loan", loan);
         return "loan/details";
     }
@@ -70,9 +73,7 @@ public class LoanWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Loan loan = circulationService.findLoan(id);
-        if (loan == null) {
-            return "redirect:/loans";
-        }
+        if (loan == null) return "redirect:/loans";
         model.addAttribute("loan", loan);
         model.addAttribute("members", libraryService.findAllMembers());
         model.addAttribute("editMode", true);
@@ -85,8 +86,13 @@ public class LoanWebController {
             @RequestParam String memberId,
             @RequestParam(required = false) LocalDate date,
             @RequestParam LocalDate dueDate,
-            @RequestParam(required = false) LocalDate returnDate) {
-        circulationService.updateLoan(id, memberId, date, dueDate, returnDate);
+            @RequestParam(required = false) LocalDate returnDate,
+            RedirectAttributes redirectAttributes) {
+        try {
+            circulationService.updateLoan(id, memberId, date, dueDate, returnDate);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
         return "redirect:/loans";
     }
 

@@ -52,9 +52,7 @@ public class ItemWebController {
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         ReadableItem item = catalogService.findItem(id);
-        if (item == null) {
-            return "redirect:/items";
-        }
+        if (item == null) return "redirect:/items";
         model.addAttribute("item", item);
         model.addAttribute("libraryId", catalogService.findLibraryIdForItem(id));
         return "item/details";
@@ -63,9 +61,7 @@ public class ItemWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         ReadableItem item = catalogService.findItem(id);
-        if (item == null) {
-            return "redirect:/items";
-        }
+        if (item == null) return "redirect:/items";
         model.addAttribute("item", item);
         model.addAttribute("publications", catalogService.findAllPublications());
         model.addAttribute("libraries", libraryService.findAllLibraries());

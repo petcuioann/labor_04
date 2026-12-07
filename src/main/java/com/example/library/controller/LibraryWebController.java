@@ -35,16 +35,14 @@ public class LibraryWebController {
 
     @PostMapping
     public String createLibrary(@ModelAttribute("library") Library library) {
-        libraryService.saveLibrary(library);
+        libraryService.createLibrary(library);
         return "redirect:/libraries";
     }
 
     @GetMapping("/{id}")
     public String showDetails(@PathVariable String id, Model model) {
         Library library = libraryService.findLibrary(id);
-        if (library == null) {
-            return "redirect:/libraries";
-        }
+        if (library == null) return "redirect:/libraries";
         model.addAttribute("library", library);
         return "library/details";
     }
@@ -52,9 +50,7 @@ public class LibraryWebController {
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable String id, Model model) {
         Library library = libraryService.findLibrary(id);
-        if (library == null) {
-            return "redirect:/libraries";
-        }
+        if (library == null) return "redirect:/libraries";
         model.addAttribute("library", library);
         model.addAttribute("editMode", true);
         return "library/form";
@@ -62,8 +58,7 @@ public class LibraryWebController {
 
     @PostMapping("/{id}/edit")
     public String updateLibrary(@PathVariable String id, @ModelAttribute("library") Library library) {
-        library.setId(id);
-        libraryService.saveLibrary(library);
+        libraryService.updateLibrary(id, library);
         return "redirect:/libraries";
     }
 
