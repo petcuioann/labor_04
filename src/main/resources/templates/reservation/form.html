@@ -6,28 +6,42 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Reservation' : 'Create New Reservation'">Reservation Form</h1>
-    <form th:action="${editMode} ? @{'/reservations/' + ${reservation.id} + '/edit'} : @{/reservations}" th:object="${reservation}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/reservations/' + ${reservation.id} + '/edit'} : @{/reservations}" th:object="${reservation}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+        <input type="hidden" th:field="*{date}" th:if="${!editMode}">
+        <input type="hidden" th:field="*{status}" th:if="${!editMode}">
         <div>
             <label for="memberId">Member:</label>
-            <select id="memberId" th:field="*{memberId}" required>
+            <select id="memberId" th:field="*{memberId}">
+                <option value="">-- Select Member --</option>
                 <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.name + ' (' + member.id + ')'}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('memberId')}" th:errors="*{memberId}" style="color: red;"></span>
         </div>
         <div>
             <label for="readableItemId">Readable Item:</label>
-            <select id="readableItemId" th:field="*{readableItemId}" required>
+            <select id="readableItemId" th:field="*{readableItemId}">
+                <option value="">-- Select Readable Item --</option>
                 <option th:each="item : ${availableItems}" th:value="${item.id}" th:text="${item.barcode + ' (' + item.publicationId + ')'}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('readableItemId')}" th:errors="*{readableItemId}" style="color: red;"></span>
         </div>
         <div th:if="${editMode}">
             <label for="date">Date:</label>
-            <input type="date" id="date" th:field="*{date}" required>
+            <input type="date" id="date" th:field="*{date}">
+            <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}" style="color: red;"></span>
         </div>
         <div th:if="${editMode}">
             <label for="status">Status:</label>
-            <select id="status" th:field="*{status}" required>
+            <select id="status" th:field="*{status}">
                 <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></span>
         </div>
         <div>
             <button type="submit">Save</button>

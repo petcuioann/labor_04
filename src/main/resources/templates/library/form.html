@@ -6,14 +6,22 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Library' : 'Create New Library'">Library Form</h1>
-    <form th:action="${editMode} ? @{'/libraries/' + ${library.id} + '/edit'} : @{/libraries}" th:object="${library}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/libraries/' + ${library.id} + '/edit'} : @{/libraries}" th:object="${library}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
         <div>
             <label for="name">Name:</label>
-            <input type="text" id="name" th:field="*{name}" required>
+            <input type="text" id="name" th:field="*{name}">
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
         </div>
         <div>
             <label for="address">Address:</label>
-            <input type="text" id="address" th:field="*{address}" required>
+            <input type="text" id="address" th:field="*{address}">
+            <span th:if="${#fields.hasErrors('address')}" th:errors="*{address}" style="color: red;"></span>
         </div>
         <div>
             <button type="submit">Save</button>

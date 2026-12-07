@@ -6,28 +6,40 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Readable Item' : 'Create New Readable Item'">Readable Item Form</h1>
-    <form th:action="${editMode} ? @{'/items/' + ${item.id} + '/edit'} : @{/items}" th:object="${item}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/items/' + ${item.id} + '/edit'} : @{/items}" th:object="${item}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+        <input type="hidden" th:field="*{status}" th:if="${!editMode}">
         <div>
             <label for="barcode">Barcode:</label>
-            <input type="text" id="barcode" th:field="*{barcode}" required>
+            <input type="text" id="barcode" th:field="*{barcode}">
+            <span th:if="${#fields.hasErrors('barcode')}" th:errors="*{barcode}" style="color: red;"></span>
         </div>
         <div>
             <label for="publicationId">Publication:</label>
-            <select id="publicationId" th:field="*{publicationId}" required>
+            <select id="publicationId" th:field="*{publicationId}">
+                <option value="">-- Select Publication --</option>
                 <option th:each="pub : ${publications}" th:value="${pub.id}" th:text="${pub.title + ' (' + pub.id + ')'}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('publicationId')}" th:errors="*{publicationId}" style="color: red;"></span>
         </div>
         <div>
             <label for="libraryId">Library:</label>
-            <select id="libraryId" name="libraryId" required>
+            <select id="libraryId" name="libraryId">
+                <option value="">-- Select Library --</option>
                 <option th:each="lib : ${libraries}" th:value="${lib.id}" th:text="${lib.name + ' (' + lib.id + ')'}" th:selected="${lib.id == selectedLibraryId}"></option>
             </select>
         </div>
         <div th:if="${editMode}">
             <label for="status">Status:</label>
-            <select id="status" th:field="*{status}" required>
+            <select id="status" th:field="*{status}">
                 <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}" style="color: red;"></span>
         </div>
         <div>
             <button type="submit">Save</button>

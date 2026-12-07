@@ -5,10 +5,12 @@ import com.example.library.model.BookAuthor;
 import com.example.library.model.BookDetails;
 import com.example.library.model.Publication;
 import com.example.library.service.CatalogService;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,11 +39,19 @@ public class BookWebController {
 
     @PostMapping
     public String createBook(
-            @ModelAttribute("book") BookDetails book,
-            @RequestParam(required = false) String authorId) {
-        BookDetails saved = catalogService.createBook(book);
-        if (authorId != null && !authorId.isEmpty()) catalogService.linkAuthor(saved.getId(), authorId);
-        return "redirect:/books";
+            @Valid @ModelAttribute("book") BookDetails book,
+            BindingResult bindingResult,
+            @RequestParam(required = false) String authorId,
+            Model model) {
+        if (bindingResult.hasErrors()) return populateFormModel(model, book, authorId != null ? authorId : "", false);
+        try {
+            BookDetails saved = catalogService.createBook(book);
+            if (authorId != null && !authorId.isEmpty()) catalogService.linkAuthor(saved.getId(), authorId);
+            return "redirect:/books";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, book, authorId != null ? authorId : "", false);
+        }
     }
 
     @GetMapping("/{id}")
@@ -64,11 +74,20 @@ public class BookWebController {
     @PostMapping("/{id}/edit")
     public String updateBook(
             @PathVariable String id,
-            @ModelAttribute("book") BookDetails book,
-            @RequestParam(required = false) String authorId) {
-        catalogService.updateBook(id, book);
-        catalogService.updateBookPrimaryAuthor(id, authorId);
-        return "redirect:/books";
+            @Valid @ModelAttribute("book") BookDetails book,
+            BindingResult bindingResult,
+            @RequestParam(required = false) String authorId,
+            Model model) {
+        book.setId(id);
+        if (bindingResult.hasErrors()) return populateFormModel(model, book, authorId != null ? authorId : "", true);
+        try {
+            catalogService.updateBook(id, book);
+            catalogService.updateBookPrimaryAuthor(id, authorId);
+            return "redirect:/books";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, book, authorId != null ? authorId : "", true);
+        }
     }
 
     @PostMapping("/{id}/delete")

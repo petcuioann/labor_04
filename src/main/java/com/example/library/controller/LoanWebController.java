@@ -5,11 +5,14 @@ import com.example.library.model.ReadableItem;
 import com.example.library.service.CatalogService;
 import com.example.library.service.CirculationService;
 import com.example.library.service.LibraryService;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,20 +42,27 @@ public class LoanWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) { return populateFormModel(model, new Loan(), false); }
+    public String showCreateForm(Model model) {
+        Loan loan = new Loan();
+        loan.setDate(LocalDate.now());
+        loan.setDueDate(LocalDate.now().plusDays(14));
+        return populateFormModel(model, loan, false);
+    }
 
     @PostMapping
     public String createLoan(
-            @RequestParam String memberId,
+            @Valid @ModelAttribute("loan") Loan loan,
+            BindingResult bindingResult,
             @RequestParam(required = false) List<String> itemIds,
-            @RequestParam LocalDate dueDate,
-            RedirectAttributes redirectAttributes) {
+            Model model) {
+        if (bindingResult.hasErrors()) return populateFormModel(model, loan, false);
         try {
-            circulationService.borrow(memberId, itemIds, dueDate);
+            circulationService.borrow(loan.getMemberId(), itemIds, loan.getDueDate());
+            return "redirect:/loans";
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, loan, false);
         }
-        return "redirect:/loans";
     }
 
     @GetMapping("/{id}")
@@ -74,17 +84,18 @@ public class LoanWebController {
     @PostMapping("/{id}/edit")
     public String updateLoan(
             @PathVariable String id,
-            @RequestParam String memberId,
-            @RequestParam(required = false) LocalDate date,
-            @RequestParam LocalDate dueDate,
-            @RequestParam(required = false) LocalDate returnDate,
-            RedirectAttributes redirectAttributes) {
+            @Valid @ModelAttribute("loan") Loan loan,
+            BindingResult bindingResult,
+            Model model) {
+        loan.setId(id);
+        if (bindingResult.hasErrors()) return populateFormModel(model, loan, true);
         try {
-            circulationService.updateLoan(id, memberId, date, dueDate, returnDate);
+            circulationService.updateLoan(id, loan.getMemberId(), loan.getDate(), loan.getDueDate(), loan.getReturnDate());
+            return "redirect:/loans";
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, loan, true);
         }
-        return "redirect:/loans";
     }
 
     @PostMapping("/{id}/return")

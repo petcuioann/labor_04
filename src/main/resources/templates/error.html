@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Request Error</title>
+</head>
+<body>
+    <h1>Operation Could Not Be Completed</h1>
+    <p style="color: red;" th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred.'}"></p>
+    <p><a th:href="@{/}">Back to Dashboard</a></p>
+</body>
+</html>

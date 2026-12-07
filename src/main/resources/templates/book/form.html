@@ -6,18 +6,27 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Book' : 'Create New Book'">Book Form</h1>
-    <form th:action="${editMode} ? @{'/books/' + ${book.id} + '/edit'} : @{/books}" th:object="${book}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/books/' + ${book.id} + '/edit'} : @{/books}" th:object="${book}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
         <div>
             <label for="title">Title:</label>
-            <input type="text" id="title" th:field="*{title}" required>
+            <input type="text" id="title" th:field="*{title}">
+            <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" style="color: red;"></span>
         </div>
         <div>
             <label for="isbn">ISBN:</label>
-            <input type="text" id="isbn" th:field="*{isbn}" required>
+            <input type="text" id="isbn" th:field="*{isbn}">
+            <span th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}" style="color: red;"></span>
         </div>
         <div>
             <label for="pageCount">Page Count:</label>
-            <input type="number" id="pageCount" th:field="*{pageCount}" min="1" required>
+            <input type="number" id="pageCount" th:field="*{pageCount}">
+            <span th:if="${#fields.hasErrors('pageCount')}" th:errors="*{pageCount}" style="color: red;"></span>
         </div>
         <div>
             <label for="authorId">Author (optional):</label>

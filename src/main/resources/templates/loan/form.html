@@ -6,30 +6,41 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Loan' : 'Create New Loan'">Loan Form</h1>
-    <form th:action="${editMode} ? @{'/loans/' + ${loan.id} + '/edit'} : @{/loans}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/loans/' + ${loan.id} + '/edit'} : @{/loans}" th:object="${loan}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
+        <input type="hidden" th:field="*{date}" th:if="${!editMode}">
         <div>
             <label for="memberId">Member:</label>
-            <select id="memberId" name="memberId" required>
-                <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.name + ' (' + member.id + ')'}" th:selected="${editMode and member.id == loan.memberId}"></option>
+            <select id="memberId" th:field="*{memberId}">
+                <option value="">-- Select Member --</option>
+                <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.name + ' (' + member.id + ')'}"></option>
             </select>
+            <span th:if="${#fields.hasErrors('memberId')}" th:errors="*{memberId}" style="color: red;"></span>
         </div>
         <div th:if="${!editMode}">
             <label for="itemIds">Available Items:</label>
-            <select id="itemIds" name="itemIds" multiple required>
+            <select id="itemIds" name="itemIds" multiple>
                 <option th:each="item : ${availableItems}" th:value="${item.id}" th:text="${item.barcode + ' (' + item.publicationId + ')'}"></option>
             </select>
         </div>
         <div th:if="${editMode}">
             <label for="date">Loan Date:</label>
-            <input type="date" id="date" name="date" th:value="${loan.date}" required>
+            <input type="date" id="date" th:field="*{date}">
+            <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}" style="color: red;"></span>
         </div>
         <div>
             <label for="dueDate">Due Date:</label>
-            <input type="date" id="dueDate" name="dueDate" th:value="${editMode ? loan.dueDate : defaultDueDate}" required>
+            <input type="date" id="dueDate" th:field="*{dueDate}">
+            <span th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}" style="color: red;"></span>
         </div>
         <div th:if="${editMode}">
             <label for="returnDate">Return Date (leave blank if active):</label>
-            <input type="date" id="returnDate" name="returnDate" th:value="${loan.returnDate}">
+            <input type="date" id="returnDate" th:field="*{returnDate}">
         </div>
         <div>
             <button type="submit">Save</button>

@@ -6,10 +6,12 @@ import com.example.library.model.Reservation;
 import com.example.library.service.CatalogService;
 import com.example.library.service.CirculationService;
 import com.example.library.service.LibraryService;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,10 +44,18 @@ public class ItemWebController {
 
     @PostMapping
     public String createItem(
-            @ModelAttribute("item") ReadableItem item,
-            @RequestParam String libraryId) {
-        catalogService.addCopy(item, libraryId);
-        return "redirect:/items";
+            @Valid @ModelAttribute("item") ReadableItem item,
+            BindingResult bindingResult,
+            @RequestParam String libraryId,
+            Model model) {
+        if (bindingResult.hasErrors()) return populateFormModel(model, item, libraryId, false);
+        try {
+            catalogService.addCopy(item, libraryId);
+            return "redirect:/items";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, item, libraryId, false);
+        }
     }
 
     @GetMapping("/{id}")
@@ -71,11 +81,19 @@ public class ItemWebController {
     @PostMapping("/{id}/edit")
     public String updateItem(
             @PathVariable String id,
-            @ModelAttribute("item") ReadableItem item,
-            @RequestParam String libraryId) {
+            @Valid @ModelAttribute("item") ReadableItem item,
+            BindingResult bindingResult,
+            @RequestParam String libraryId,
+            Model model) {
         item.setId(id);
-        catalogService.updateCopy(item, libraryId);
-        return "redirect:/items";
+        if (bindingResult.hasErrors()) return populateFormModel(model, item, libraryId, true);
+        try {
+            catalogService.updateCopy(item, libraryId);
+            return "redirect:/items";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, item, libraryId, true);
+        }
     }
 
     @PostMapping("/{id}/delete")

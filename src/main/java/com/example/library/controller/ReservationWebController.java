@@ -5,8 +5,11 @@ import com.example.library.model.Reservation;
 import com.example.library.service.CatalogService;
 import com.example.library.service.CirculationService;
 import com.example.library.service.LibraryService;
+import jakarta.validation.Valid;
+import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,18 +40,25 @@ public class ReservationWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) { return populateFormModel(model, new Reservation(), false); }
+    public String showCreateForm(Model model) {
+        Reservation reservation = new Reservation();
+        reservation.setDate(LocalDate.now());
+        return populateFormModel(model, reservation, false);
+    }
 
     @PostMapping
     public String createReservation(
-            @ModelAttribute("reservation") Reservation reservation,
-            RedirectAttributes redirectAttributes) {
+            @Valid @ModelAttribute("reservation") Reservation reservation,
+            BindingResult bindingResult,
+            Model model) {
+        if (bindingResult.hasErrors()) return populateFormModel(model, reservation, false);
         try {
             circulationService.reserve(reservation.getMemberId(), reservation.getReadableItemId());
+            return "redirect:/reservations";
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, reservation, false);
         }
-        return "redirect:/reservations";
     }
 
     @GetMapping("/{id}")
@@ -73,15 +83,18 @@ public class ReservationWebController {
     @PostMapping("/{id}/edit")
     public String updateReservation(
             @PathVariable String id,
-            @ModelAttribute("reservation") Reservation reservation,
-            RedirectAttributes redirectAttributes) {
+            @Valid @ModelAttribute("reservation") Reservation reservation,
+            BindingResult bindingResult,
+            Model model) {
+        reservation.setId(id);
+        if (bindingResult.hasErrors()) return populateFormModel(model, reservation, true);
         try {
-            reservation.setId(id);
             circulationService.updateReservation(reservation);
+            return "redirect:/reservations";
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, reservation, true);
         }
-        return "redirect:/reservations";
     }
 
     @PostMapping("/{id}/cancel")

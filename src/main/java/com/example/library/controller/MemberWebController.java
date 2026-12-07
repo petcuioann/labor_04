@@ -2,8 +2,10 @@ package com.example.library.controller;
 
 import com.example.library.model.Member;
 import com.example.library.service.LibraryService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,9 +32,18 @@ public class MemberWebController {
     public String showCreateForm(Model model) { return populateFormModel(model, new Member(), false); }
 
     @PostMapping
-    public String createMember(@ModelAttribute("member") Member member) {
-        libraryService.registerMember(member);
-        return "redirect:/members";
+    public String createMember(
+            @Valid @ModelAttribute("member") Member member,
+            BindingResult bindingResult,
+            Model model) {
+        if (bindingResult.hasErrors()) return populateFormModel(model, member, false);
+        try {
+            libraryService.registerMember(member);
+            return "redirect:/members";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, member, false);
+        }
     }
 
     @GetMapping("/{id}")
@@ -52,9 +63,20 @@ public class MemberWebController {
     }
 
     @PostMapping("/{id}/edit")
-    public String updateMember(@PathVariable String id, @ModelAttribute("member") Member member) {
-        libraryService.updateMember(id, member);
-        return "redirect:/members";
+    public String updateMember(
+            @PathVariable String id,
+            @Valid @ModelAttribute("member") Member member,
+            BindingResult bindingResult,
+            Model model) {
+        member.setId(id);
+        if (bindingResult.hasErrors()) return populateFormModel(model, member, true);
+        try {
+            libraryService.updateMember(id, member);
+            return "redirect:/members";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return populateFormModel(model, member, true);
+        }
     }
 
     @PostMapping("/{id}/delete")

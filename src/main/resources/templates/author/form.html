@@ -6,10 +6,17 @@
 </head>
 <body>
     <h1 th:text="${editMode} ? 'Edit Author' : 'Create New Author'">Author Form</h1>
-    <form th:action="${editMode} ? @{'/authors/' + ${author.id} + '/edit'} : @{/authors}" th:object="${author}" method="post">
+    <p th:if="${errorMessage}" style="color: red;" th:text="${errorMessage}"></p>
+    <form th:action="${editMode} ? @{'/authors/' + ${author.id} + '/edit'} : @{/authors}" th:object="${author}" method="post" novalidate>
+        <div th:if="${#fields.hasAnyErrors()}" style="color: red;">
+            <ul>
+                <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+            </ul>
+        </div>
         <div>
             <label for="name">Name:</label>
-            <input type="text" id="name" th:field="*{name}" required>
+            <input type="text" id="name" th:field="*{name}">
+            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: red;"></span>
         </div>
         <div>
             <button type="submit">Save</button>
