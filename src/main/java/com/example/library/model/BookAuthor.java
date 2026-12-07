@@ -1,12 +1,22 @@
 package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.Objects;
 
+@Entity
+@Table(name = "book_authors")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BookAuthor implements Identifiable {
+    @Id
+    @Column(name = "id", length = 64)
     private String id;
+    @Column(name = "book_id", length = 64, nullable = false)
     private String bookId;
+    @Column(name = "author_id", length = 64, nullable = false)
     private String authorId;
 
     public BookAuthor() {

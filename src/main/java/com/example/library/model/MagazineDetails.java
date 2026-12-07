@@ -1,10 +1,16 @@
 package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 
+@Entity
+@DiscriminatorValue("MAGAZINE")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class MagazineDetails extends Publication {
     private String publisher;
+    @Column(name = "issue_number")
     private int issueNumber;
 
     public MagazineDetails() {

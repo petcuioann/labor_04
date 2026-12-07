@@ -2,19 +2,34 @@ package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+@Entity
+@Table(name = "loans")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Loan implements Identifiable {
+    @Id
+    @Column(name = "id", length = 64)
     private String id;
+    @Column(name = "member_id", length = 64, nullable = false)
     private String memberId;
+    @Column(name = "loan_date", nullable = false)
     private LocalDate date;
+    @Column(name = "due_date", nullable = false)
     private LocalDate dueDate;
+    @Column(name = "return_date")
     private LocalDate returnDate;
+    @Transient
     private List<Reservation> reservations = new ArrayList<>();
+    @Transient
     private List<ReadableItem> items = new ArrayList<>();
 
     public Loan() {

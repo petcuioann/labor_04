@@ -1,13 +1,21 @@
 package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@DiscriminatorValue("BOOK")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BookDetails extends Publication {
     private String isbn;
+    @Column(name = "page_count")
     private int pageCount;
+    @Transient
     private List<BookAuthor> bookAuthors = new ArrayList<>();
 
     public BookDetails() {

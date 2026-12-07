@@ -2,17 +2,31 @@ package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.util.Objects;
 
+@Entity
+@Table(name = "readable_items")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ReadableItem implements Identifiable {
     public enum Status {
         AVAILABLE, BORROWED, RESERVED
     }
 
+    @Id
+    @Column(name = "id", length = 64)
     private String id;
+    @Column(name = "publication_id", length = 64, nullable = false)
     private String publicationId;
+    @Column(nullable = false)
     private String barcode;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status = Status.AVAILABLE;
 
     public ReadableItem() {

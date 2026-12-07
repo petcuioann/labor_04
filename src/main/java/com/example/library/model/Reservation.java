@@ -2,19 +2,34 @@ package com.example.library.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.Objects;
 
+@Entity
+@Table(name = "reservations")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Reservation implements Identifiable {
     public enum Status {
         ACTIVE, CANCELLED, COMPLETED
     }
 
+    @Id
+    @Column(name = "id", length = 64)
     private String id;
+    @Column(name = "member_id", length = 64, nullable = false)
     private String memberId;
+    @Column(name = "readable_item_id", length = 64, nullable = false)
     private String readableItemId;
+    @Column(name = "reservation_date", nullable = false)
     private LocalDate date;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status = Status.ACTIVE;
 
     public Reservation() {

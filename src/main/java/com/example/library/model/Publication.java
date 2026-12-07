@@ -3,10 +3,23 @@ package com.example.library.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+@Entity
+@Table(name = "publications")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "publication_type", discriminatorType = DiscriminatorType.STRING)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -18,8 +31,12 @@ import java.util.Objects;
     @JsonSubTypes.Type(value = MagazineDetails.class, name = "MAGAZINE")
 })
 public abstract class Publication implements Identifiable {
+    @Id
+    @Column(name = "id", length = 64)
     private String id;
+    @Column(nullable = false)
     private String title;
+    @Transient
     private List<ReadableItem> copies = new ArrayList<>();
 
     public Publication() {
