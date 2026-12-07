@@ -69,14 +69,20 @@ public class CirculationService {
     public Reservation updateReservation(Reservation updated) {
         Reservation existing = requireExistingReservation(updated != null ? updated.getId() : null);
         Member targetMember = requireExistingMember(updated.getMemberId());
-        requireExistingItem(updated.getReadableItemId());
+        ReadableItem targetItem = requireExistingItem(updated.getReadableItemId());
         String oldMemberId = existing.getMemberId();
         String oldItemId = existing.getReadableItemId();
+        Reservation.Status targetStatus = updated.getStatus() != null ? updated.getStatus() : existing.getStatus();
+
+        if (targetStatus == Reservation.Status.ACTIVE
+                && (!targetItem.getId().equals(oldItemId) || existing.getStatus() != Reservation.Status.ACTIVE)
+                && !targetItem.isAvailable())
+            throw new IllegalStateException("Readable item '" + targetItem.getBarcode() + "' is not available for reservation.");
 
         existing.setMemberId(targetMember.getId());
-        existing.setReadableItemId(updated.getReadableItemId());
+        existing.setReadableItemId(targetItem.getId());
         if (updated.getDate() != null) existing.setDate(updated.getDate());
-        if (updated.getStatus() != null) existing.setStatus(updated.getStatus());
+        existing.setStatus(targetStatus);
 
         syncReservationItemStatuses(oldItemId, existing);
         Reservation saved = reservations.save(existing);
@@ -115,9 +121,11 @@ public class CirculationService {
         Member member = requireExistingMember(memberId);
         if (itemIds == null || itemIds.isEmpty())
             throw new IllegalArgumentException("At least one readable item must be selected.");
+        LocalDate loanDate = LocalDate.now();
+        validateLoanDates(loanDate, dueDate, null);
 
         List<ReadableItem> borrowedItems = collectAndMarkBorrowedItems(itemIds);
-        Loan loan = new Loan(idGenerator.generateId("loan"), memberId, LocalDate.now(), dueDate);
+        Loan loan = new Loan(idGenerator.generateId("loan"), memberId, loanDate, dueDate);
         loan.getItems().addAll(borrowedItems);
         Loan savedLoan = loans.save(loan);
         syncMemberLoan(member, savedLoan);
@@ -127,11 +135,13 @@ public class CirculationService {
     public Loan updateLoan(String id, String memberId, LocalDate date, LocalDate dueDate, LocalDate returnDate) {
         Loan existing = requireExistingLoan(id);
         Member targetMember = requireExistingMember(memberId);
+        LocalDate effectiveDate = date != null ? date : existing.getDate();
+        validateLoanDates(effectiveDate, dueDate, returnDate);
         String oldMemberId = existing.getMemberId();
         boolean wasReturned = existing.isReturned();
 
         existing.setMemberId(targetMember.getId());
-        if (date != null) existing.setDate(date);
+        existing.setDate(effectiveDate);
         existing.setDueDate(dueDate);
         existing.setReturnDate(returnDate);
 
@@ -198,6 +208,13 @@ public class CirculationService {
         ReadableItem existing = items.findById(id);
         if (existing == null) throw new IllegalArgumentException("Readable item not found: " + id);
         return existing;
+    }
+
+    private void validateLoanDates(LocalDate loanDate, LocalDate dueDate, LocalDate returnDate) {
+        if (dueDate == null || loanDate == null || !dueDate.isAfter(loanDate))
+            throw new IllegalArgumentException("Due date must be after loan date.");
+        if (returnDate != null && returnDate.isBefore(loanDate))
+            throw new IllegalArgumentException("Return date cannot be before loan date.");
     }
 
     private Reservation requireExistingReservation(String id) {

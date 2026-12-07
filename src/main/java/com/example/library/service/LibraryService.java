@@ -71,6 +71,8 @@ public class LibraryService {
     }
 
     public Member registerMember(Member member) {
+        requireExistingLibrary(member.getLibraryId());
+        ensureEmailUnique(member.getEmail(), null);
         if (member.getId() == null || member.getId().isBlank()) member.setId(idGenerator.generateId("mem"));
         else if (members.findById(member.getId()) != null) throw new IllegalStateException("Member already exists: " + member.getId());
         Member savedMember = members.save(member);
@@ -80,6 +82,8 @@ public class LibraryService {
 
     public Member updateMember(String id, Member updated) {
         Member existing = requireExistingMember(id);
+        requireExistingLibrary(updated.getLibraryId());
+        ensureEmailUnique(updated.getEmail(), id);
         String oldLibraryId = existing.getLibraryId();
         existing.setName(updated.getName());
         existing.setEmail(updated.getEmail());
@@ -120,6 +124,16 @@ public class LibraryService {
         Member existing = members.findById(id);
         if (existing == null) throw new IllegalArgumentException("Member not found: " + id);
         return existing;
+    }
+
+    private void ensureEmailUnique(String email, String excludedId) {
+        if (email == null || email.isBlank()) return;
+        String normalized = email.trim();
+        for (Member member : members.findAll()) {
+            if (excludedId != null && excludedId.equals(member.getId())) continue;
+            if (member.getEmail() != null && normalized.equalsIgnoreCase(member.getEmail().trim()))
+                throw new IllegalStateException("A member with email '" + normalized + "' already exists.");
+        }
     }
 
     private void ensureLibraryDeletable(Library library) {

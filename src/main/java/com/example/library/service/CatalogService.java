@@ -58,6 +58,7 @@ public class CatalogService {
     }
 
     public BookDetails createBook(BookDetails book) {
+        ensureIsbnUnique(book.getIsbn(), null);
         if (book.getId() == null || book.getId().isBlank()) book.setId(idGenerator.generateId("book"));
         else if (publications.findById(book.getId()) != null) throw new IllegalStateException("Book already exists: " + book.getId());
         publications.save(book);
@@ -66,6 +67,7 @@ public class CatalogService {
 
     public BookDetails updateBook(String id, BookDetails updated) {
         BookDetails existing = requireExistingBook(id);
+        ensureIsbnUnique(updated.getIsbn(), id);
         existing.setTitle(updated.getTitle());
         existing.setIsbn(updated.getIsbn());
         existing.setPageCount(updated.getPageCount());
@@ -128,6 +130,9 @@ public class CatalogService {
     }
 
     public ReadableItem addCopy(ReadableItem item, String libraryId) {
+        requireExistingPublication(item.getPublicationId());
+        if (libraryId != null && !libraryId.isBlank()) requireExistingLibrary(libraryId);
+        ensureBarcodeUnique(item.getBarcode(), null);
         if (item.getId() == null || item.getId().isBlank()) item.setId(idGenerator.generateId("item"));
         else if (items.findById(item.getId()) != null) throw new IllegalStateException("Readable item already exists: " + item.getId());
         if (item.getStatus() == null) item.setStatus(ReadableItem.Status.AVAILABLE);
@@ -140,6 +145,9 @@ public class CatalogService {
 
     public ReadableItem updateCopy(ReadableItem updated, String libraryId) {
         ReadableItem existing = requireExistingItem(updated != null ? updated.getId() : null);
+        requireExistingPublication(updated.getPublicationId());
+        if (libraryId != null && !libraryId.isBlank()) requireExistingLibrary(libraryId);
+        ensureBarcodeUnique(updated.getBarcode(), existing.getId());
         String oldPublicationId = existing.getPublicationId();
         existing.setPublicationId(updated.getPublicationId());
         existing.setLibraryId(libraryId != null && !libraryId.isBlank() ? libraryId : null);
@@ -261,6 +269,36 @@ public class CatalogService {
         ReadableItem existing = items.findById(id);
         if (existing == null) throw new IllegalArgumentException("Readable item not found: " + id);
         return existing;
+    }
+
+    private void requireExistingPublication(String id) {
+        if (id == null || id.isBlank() || publications.findById(id) == null)
+            throw new IllegalArgumentException("Publication not found: " + id);
+    }
+
+    private void requireExistingLibrary(String id) {
+        if (id == null || id.isBlank() || libraries.findById(id) == null)
+            throw new IllegalArgumentException("Library not found: " + id);
+    }
+
+    private void ensureIsbnUnique(String isbn, String excludedId) {
+        if (isbn == null || isbn.isBlank()) return;
+        String normalized = isbn.trim();
+        for (BookDetails book : findAllBooks()) {
+            if (excludedId != null && excludedId.equals(book.getId())) continue;
+            if (book.getIsbn() != null && normalized.equalsIgnoreCase(book.getIsbn().trim()))
+                throw new IllegalStateException("A book with ISBN '" + normalized + "' already exists.");
+        }
+    }
+
+    private void ensureBarcodeUnique(String barcode, String excludedId) {
+        if (barcode == null || barcode.isBlank()) return;
+        String normalized = barcode.trim();
+        for (ReadableItem item : items.findAll()) {
+            if (excludedId != null && excludedId.equals(item.getId())) continue;
+            if (item.getBarcode() != null && normalized.equalsIgnoreCase(item.getBarcode().trim()))
+                throw new IllegalStateException("A readable item with barcode '" + normalized + "' already exists.");
+        }
     }
 
     private void ensurePublicationDeletable(Publication publication) {
