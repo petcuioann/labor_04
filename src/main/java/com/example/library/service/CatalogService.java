@@ -131,6 +131,7 @@ public class CatalogService {
         if (item.getId() == null || item.getId().isBlank()) item.setId(idGenerator.generateId("item"));
         else if (items.findById(item.getId()) != null) throw new IllegalStateException("Readable item already exists: " + item.getId());
         if (item.getStatus() == null) item.setStatus(ReadableItem.Status.AVAILABLE);
+        if (libraryId != null && !libraryId.isBlank()) item.setLibraryId(libraryId);
         ReadableItem savedItem = items.save(item);
         attachCopyToPublication(savedItem);
         attachCopyToLibrary(savedItem, libraryId);
@@ -141,6 +142,7 @@ public class CatalogService {
         ReadableItem existing = requireExistingItem(updated != null ? updated.getId() : null);
         String oldPublicationId = existing.getPublicationId();
         existing.setPublicationId(updated.getPublicationId());
+        existing.setLibraryId(libraryId != null && !libraryId.isBlank() ? libraryId : null);
         existing.setBarcode(updated.getBarcode());
         if (updated.getStatus() != null) existing.setStatus(updated.getStatus());
         ReadableItem savedItem = items.save(existing);
@@ -151,6 +153,8 @@ public class CatalogService {
 
     public String findLibraryIdForItem(String itemId) {
         if (itemId == null) return null;
+        ReadableItem item = items.findById(itemId);
+        if (item != null && item.getLibraryId() != null && !item.getLibraryId().isBlank()) return item.getLibraryId();
         for (Library lib : libraries.findAll())
             for (ReadableItem copy : lib.getReadableItems())
                 if (itemId.equals(copy.getId())) return lib.getId();

@@ -3,12 +3,15 @@ package com.example.library.model;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @Table(name = "libraries")
@@ -21,9 +24,11 @@ public class Library implements Identifiable {
     private String name;
     @Column(nullable = false)
     private String address;
-    @Transient
+    @OneToMany(mappedBy = "library", fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<Member> members = new ArrayList<>();
-    @Transient
+    @OneToMany(mappedBy = "library", fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<ReadableItem> readableItems = new ArrayList<>();
 
     public Library() {

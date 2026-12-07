@@ -6,7 +6,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.Objects;
 
@@ -23,11 +26,21 @@ public class ReadableItem implements Identifiable {
     private String id;
     @Column(name = "publication_id", length = 64, nullable = false)
     private String publicationId;
+    @Column(name = "library_id", length = 64)
+    private String libraryId;
     @Column(nullable = false)
     private String barcode;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status = Status.AVAILABLE;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "publication_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Publication publication;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "library_id", insertable = false, updatable = false)
+    @JsonIgnore
+    private Library library;
 
     public ReadableItem() {
     }
@@ -56,6 +69,10 @@ public class ReadableItem implements Identifiable {
     public void setPublicationId(String publicationId) {
         this.publicationId = publicationId;
     }
+
+    public String getLibraryId() { return libraryId; }
+
+    public void setLibraryId(String libraryId) { this.libraryId = libraryId; }
 
     public String getBarcode() {
         return barcode;

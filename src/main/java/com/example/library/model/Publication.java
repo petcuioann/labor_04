@@ -7,14 +7,17 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @Table(name = "publications")
@@ -36,7 +39,8 @@ public abstract class Publication implements Identifiable {
     private String id;
     @Column(nullable = false)
     private String title;
-    @Transient
+    @OneToMany(mappedBy = "publication", fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<ReadableItem> copies = new ArrayList<>();
 
     public Publication() {

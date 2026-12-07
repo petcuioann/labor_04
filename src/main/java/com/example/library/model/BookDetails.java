@@ -4,9 +4,12 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Transient;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 @Entity
 @DiscriminatorValue("BOOK")
@@ -15,7 +18,8 @@ public class BookDetails extends Publication {
     private String isbn;
     @Column(name = "page_count")
     private int pageCount;
-    @Transient
+    @OneToMany(mappedBy = "book", fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     private List<BookAuthor> bookAuthors = new ArrayList<>();
 
     public BookDetails() {
