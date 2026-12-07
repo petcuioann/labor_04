@@ -28,6 +28,7 @@ public class DataInitializer implements CommandLineRunner {
     private final CrudRepository<BookAuthor> bookAuthorRepository;
     private final CrudRepository<Loan> loanRepository;
     private final CrudRepository<Reservation> reservationRepository;
+    private final CrudRepository<Member> memberRepository;
     private final IdGenerator idGenerator;
 
     public DataInitializer(
@@ -37,6 +38,7 @@ public class DataInitializer implements CommandLineRunner {
             CrudRepository<BookAuthor> bookAuthorRepository,
             CrudRepository<Loan> loanRepository,
             CrudRepository<Reservation> reservationRepository,
+            CrudRepository<Member> memberRepository,
             IdGenerator idGenerator) {
         this.libraryService = libraryService;
         this.catalogService = catalogService;
@@ -44,6 +46,7 @@ public class DataInitializer implements CommandLineRunner {
         this.bookAuthorRepository = bookAuthorRepository;
         this.loanRepository = loanRepository;
         this.reservationRepository = reservationRepository;
+        this.memberRepository = memberRepository;
         this.idGenerator = idGenerator;
     }
 
@@ -168,7 +171,7 @@ public class DataInitializer implements CommandLineRunner {
             loan.getItems().add(item);
             Loan saved = loanRepository.save(loan);
             mem.getLoans().add(saved);
-            libraryService.registerMember(mem);
+            memberRepository.save(mem);
         }
 
         // Active loans 9 and 10
@@ -182,7 +185,7 @@ public class DataInitializer implements CommandLineRunner {
             loan.getItems().add(item);
             Loan saved = loanRepository.save(loan);
             mem.getLoans().add(saved);
-            libraryService.registerMember(mem);
+            memberRepository.save(mem);
         }
 
         // 10 Reservations (first 8 completed/cancelled; last 2 active on items 10, 11)
@@ -193,7 +196,7 @@ public class DataInitializer implements CommandLineRunner {
             res.setStatus(i % 2 == 1 ? Reservation.Status.COMPLETED : Reservation.Status.CANCELLED);
             Reservation saved = reservationRepository.save(res);
             mem.getReservations().add(saved);
-            libraryService.registerMember(mem);
+            memberRepository.save(mem);
         }
 
         for (int i = 8; i <= 9; i++) {
@@ -206,7 +209,7 @@ public class DataInitializer implements CommandLineRunner {
             res.setStatus(Reservation.Status.ACTIVE);
             Reservation saved = reservationRepository.save(res);
             mem.getReservations().add(saved);
-            libraryService.registerMember(mem);
+            memberRepository.save(mem);
         }
     }
 }

@@ -40,21 +40,30 @@ public class LibraryService {
         this.idGenerator = idGenerator;
     }
 
-    public Library saveLibrary(Library library) {
+    public Library createLibrary(Library library) {
         if (library.getId() == null || library.getId().isBlank()) {
             library.setId(idGenerator.generateId("lib"));
-        } else {
-            Library existing = libraries.findById(library.getId());
-            if (existing != null && existing != library) {
-                if (library.getMembers().isEmpty()) {
-                    library.getMembers().addAll(existing.getMembers());
-                }
-                if (library.getReadableItems().isEmpty()) {
-                    library.getReadableItems().addAll(existing.getReadableItems());
-                }
-            }
+        } else if (libraries.findById(library.getId()) != null) {
+            throw new IllegalStateException("Library already exists: " + library.getId());
         }
         return libraries.save(library);
+    }
+
+    public Library updateLibrary(String id, Library updated) {
+        if (id == null || id.isBlank() || libraries.findById(id) == null) {
+            throw new IllegalArgumentException("Library not found: " + id);
+        }
+        Library existing = libraries.findById(id);
+        existing.setName(updated.getName());
+        existing.setAddress(updated.getAddress());
+        return libraries.save(existing);
+    }
+
+    public Library saveLibrary(Library library) {
+        if (library.getId() != null && !library.getId().isBlank() && libraries.findById(library.getId()) != null) {
+            return updateLibrary(library.getId(), library);
+        }
+        return createLibrary(library);
     }
 
     public List<Library> findAllLibraries() {
@@ -82,22 +91,34 @@ public class LibraryService {
     }
 
     public Member registerMember(Member member) {
-        String oldLibraryId = null;
         if (member.getId() == null || member.getId().isBlank()) {
             member.setId(idGenerator.generateId("mem"));
-        } else {
-            Member existing = members.findById(member.getId());
-            if (existing != null && existing != member) {
-                oldLibraryId = existing.getLibraryId();
-                if (member.getLoans().isEmpty()) {
-                    member.getLoans().addAll(existing.getLoans());
-                }
-                if (member.getReservations().isEmpty()) {
-                    member.getReservations().addAll(existing.getReservations());
-                }
-            }
+        } else if (members.findById(member.getId()) != null) {
+            throw new IllegalStateException("Member already exists: " + member.getId());
         }
         Member savedMember = members.save(member);
+
+        Library library = libraries.findById(savedMember.getLibraryId());
+        if (library != null) {
+            library.getMembers().removeIf(m -> savedMember.getId().equals(m.getId()));
+            library.getMembers().add(savedMember);
+            libraries.save(library);
+        }
+        return savedMember;
+    }
+
+    public Member updateMember(String id, Member updated) {
+        if (id == null || id.isBlank() || members.findById(id) == null) {
+            throw new IllegalArgumentException("Member not found: " + id);
+        }
+        Member existing = members.findById(id);
+        String oldLibraryId = existing.getLibraryId();
+
+        existing.setName(updated.getName());
+        existing.setEmail(updated.getEmail());
+        existing.setLibraryId(updated.getLibraryId());
+
+        Member savedMember = members.save(existing);
 
         if (oldLibraryId != null && !oldLibraryId.equals(savedMember.getLibraryId())) {
             Library oldLibrary = libraries.findById(oldLibraryId);
