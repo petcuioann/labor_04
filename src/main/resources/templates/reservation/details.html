@@ -17,10 +17,26 @@
     </nav>
     <h1>Reservation Details</h1>
     <p><strong>ID:</strong> <span th:text="${reservation.id}"></span></p>
-    <p><strong>Member ID:</strong> <span th:text="${reservation.memberId}"></span></p>
-    <p><strong>Readable Item ID:</strong> <span th:text="${reservation.readableItemId}"></span></p>
     <p><strong>Date:</strong> <span th:text="${reservation.date}"></span></p>
     <p><strong>Status:</strong> <span th:text="${reservation.status}"></span></p>
+
+    <h2>Member</h2>
+    <div th:if="${member != null}">
+        <p><strong>ID:</strong> <a th:href="@{'/members/' + ${member.id}}" th:text="${member.id}"></a></p>
+        <p><strong>Name:</strong> <span th:text="${member.name}"></span></p>
+        <p><strong>Email:</strong> <span th:text="${member.email}"></span></p>
+    </div>
+    <p th:if="${member == null}"><strong>Member ID:</strong> <span th:text="${reservation.memberId}"></span></p>
+
+    <h2>Readable Item</h2>
+    <div th:if="${item != null}">
+        <p><strong>ID:</strong> <a th:href="@{'/items/' + ${item.id}}" th:text="${item.id}"></a></p>
+        <p><strong>Barcode:</strong> <span th:text="${item.barcode}"></span></p>
+        <p><strong>Status:</strong> <span th:text="${item.status}"></span></p>
+        <p th:if="${publication != null}"><strong>Publication:</strong> <span th:text="${publication.title + ' (' + publication.id + ')'}"></span></p>
+    </div>
+    <p th:if="${item == null}"><strong>Readable Item ID:</strong> <span th:text="${reservation.readableItemId}"></span></p>
+
     <p>
         <a th:href="@{'/reservations/' + ${reservation.id} + '/edit'}">Edit</a> |
         <a th:href="@{/reservations}">Back to List</a>

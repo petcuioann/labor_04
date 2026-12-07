@@ -18,9 +18,64 @@
     <h1>Readable Item Details</h1>
     <p><strong>ID:</strong> <span th:text="${item.id}"></span></p>
     <p><strong>Barcode:</strong> <span th:text="${item.barcode}"></span></p>
-    <p><strong>Publication ID:</strong> <span th:text="${item.publicationId}"></span></p>
-    <p><strong>Library ID:</strong> <span th:text="${libraryId != null ? libraryId : 'N/A'}"></span></p>
     <p><strong>Status:</strong> <span th:text="${item.status}"></span></p>
+    <p><strong>Publication:</strong>
+        <a th:if="${publication != null}" th:href="@{'/books/' + ${publication.id}}" th:text="${publication.title + ' (' + publication.id + ')'}"></a>
+        <span th:if="${publication == null}" th:text="${item.publicationId}"></span>
+    </p>
+    <p><strong>Library:</strong>
+        <a th:if="${library != null}" th:href="@{'/libraries/' + ${library.id}}" th:text="${library.name + ' (' + library.id + ')'}"></a>
+        <span th:if="${library == null}">N/A</span>
+    </p>
+
+    <h2>Loans (<span th:text="${loans.size()}"></span>)</h2>
+    <p th:if="${loans.isEmpty()}">No loans for this item.</p>
+    <table th:if="${!loans.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Member</th>
+                <th>Loan Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="loan : ${loans}">
+                <td th:text="${loan.id}"></td>
+                <td><a th:href="@{'/members/' + ${loan.memberId}}" th:text="${loan.memberId}"></a></td>
+                <td th:text="${loan.date}"></td>
+                <td th:text="${loan.dueDate}"></td>
+                <td th:text="${loan.returnDate != null ? loan.returnDate : 'Active'}"></td>
+                <td><a th:href="@{'/loans/' + ${loan.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Reservations (<span th:text="${reservations.size()}"></span>)</h2>
+    <p th:if="${reservations.isEmpty()}">No reservations for this item.</p>
+    <table th:if="${!reservations.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Member</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="res : ${reservations}">
+                <td th:text="${res.id}"></td>
+                <td><a th:href="@{'/members/' + ${res.memberId}}" th:text="${res.memberId}"></a></td>
+                <td th:text="${res.date}"></td>
+                <td th:text="${res.status}"></td>
+                <td><a th:href="@{'/reservations/' + ${res.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/items/' + ${item.id} + '/edit'}">Edit</a> |
         <a th:href="@{/items}">Back to List</a>

@@ -17,11 +17,41 @@
     </nav>
     <h1>Loan Details</h1>
     <p><strong>ID:</strong> <span th:text="${loan.id}"></span></p>
-    <p><strong>Member ID:</strong> <span th:text="${loan.memberId}"></span></p>
     <p><strong>Loan Date:</strong> <span th:text="${loan.date}"></span></p>
     <p><strong>Due Date:</strong> <span th:text="${loan.dueDate}"></span></p>
     <p><strong>Return Date:</strong> <span th:text="${loan.returnDate != null ? loan.returnDate : 'Active'}"></span></p>
-    <p><strong>Items Count:</strong> <span th:text="${loan.items.size()}"></span></p>
+
+    <h2>Member</h2>
+    <div th:if="${member != null}">
+        <p><strong>ID:</strong> <a th:href="@{'/members/' + ${member.id}}" th:text="${member.id}"></a></p>
+        <p><strong>Name:</strong> <span th:text="${member.name}"></span></p>
+        <p><strong>Email:</strong> <span th:text="${member.email}"></span></p>
+    </div>
+    <p th:if="${member == null}"><strong>Member ID:</strong> <span th:text="${loan.memberId}"></span></p>
+
+    <h2>Borrowed Items (<span th:text="${loan.items.size()}"></span>)</h2>
+    <p th:if="${loan.items.isEmpty()}">No items.</p>
+    <table th:if="${!loan.items.isEmpty()}" border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Barcode</th>
+                <th>Publication ID</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${loan.items}">
+                <td th:text="${item.id}"></td>
+                <td th:text="${item.barcode}"></td>
+                <td th:text="${item.publicationId}"></td>
+                <td th:text="${item.status}"></td>
+                <td><a th:href="@{'/items/' + ${item.id}}">View</a></td>
+            </tr>
+        </tbody>
+    </table>
+
     <p>
         <a th:href="@{'/loans/' + ${loan.id} + '/edit'}">Edit</a> |
         <a th:href="@{/loans}">Back to List</a>

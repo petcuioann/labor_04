@@ -62,7 +62,11 @@ public class ReservationWebController {
     public String showDetails(@PathVariable String id, Model model) {
         Reservation reservation = circulationService.findReservation(id);
         if (reservation == null) return "redirect:/reservations";
+        ReadableItem item = catalogService.findItem(reservation.getReadableItemId());
         model.addAttribute("reservation", reservation);
+        model.addAttribute("member", libraryService.findMember(reservation.getMemberId()));
+        model.addAttribute("item", item);
+        model.addAttribute("publication", item != null ? catalogService.findPublication(item.getPublicationId()) : null);
         return "reservation/details";
     }
 

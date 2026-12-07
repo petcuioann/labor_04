@@ -1,8 +1,13 @@
 package com.example.library.controller;
 
+import com.example.library.model.Loan;
 import com.example.library.model.ReadableItem;
+import com.example.library.model.Reservation;
 import com.example.library.service.CatalogService;
+import com.example.library.service.CirculationService;
 import com.example.library.service.LibraryService;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +23,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ItemWebController {
     private final CatalogService catalogService;
     private final LibraryService libraryService;
+    private final CirculationService circulationService;
 
-    public ItemWebController(CatalogService catalogService, LibraryService libraryService) {
+    public ItemWebController(CatalogService catalogService, LibraryService libraryService, CirculationService circulationService) {
         this.catalogService = catalogService;
         this.libraryService = libraryService;
+        this.circulationService = circulationService;
     }
 
     @GetMapping
@@ -53,8 +60,18 @@ public class ItemWebController {
     public String showDetails(@PathVariable String id, Model model) {
         ReadableItem item = catalogService.findItem(id);
         if (item == null) return "redirect:/items";
+        String libraryId = catalogService.findLibraryIdForItem(id);
+        List<Loan> itemLoans = new ArrayList<>();
+        for (Loan loan : circulationService.findAllLoans())
+            if (loan.getItems().stream().anyMatch(i -> id.equals(i.getId()))) itemLoans.add(loan);
+        List<Reservation> itemReservations = new ArrayList<>();
+        for (Reservation res : circulationService.findAllReservations())
+            if (id.equals(res.getReadableItemId())) itemReservations.add(res);
         model.addAttribute("item", item);
-        model.addAttribute("libraryId", catalogService.findLibraryIdForItem(id));
+        model.addAttribute("library", libraryId != null ? libraryService.findLibrary(libraryId) : null);
+        model.addAttribute("publication", catalogService.findPublication(item.getPublicationId()));
+        model.addAttribute("loans", itemLoans);
+        model.addAttribute("reservations", itemReservations);
         return "item/details";
     }
 

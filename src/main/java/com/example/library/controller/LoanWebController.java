@@ -67,6 +67,7 @@ public class LoanWebController {
         Loan loan = circulationService.findLoan(id);
         if (loan == null) return "redirect:/loans";
         model.addAttribute("loan", loan);
+        model.addAttribute("member", libraryService.findMember(loan.getMemberId()));
         return "loan/details";
     }
 
