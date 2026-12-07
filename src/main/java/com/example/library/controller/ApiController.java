@@ -76,150 +76,100 @@ public class ApiController {
     }
 
     @GetMapping("/libraries")
-    public List<Library> libraries() {
-        return libraryService.findAllLibraries();
-    }
+    public List<Library> libraries() { return libraryService.findAllLibraries(); }
 
     @GetMapping("/libraries/{id}")
-    public Library library(@PathVariable String id) {
-        return libraryService.findLibrary(id);
-    }
+    public Library library(@PathVariable String id) { return libraryService.findLibrary(id); }
 
     @PostMapping("/libraries")
     public Library createLibrary(@RequestBody Library library) { return libraryService.createLibrary(library); }
 
     @DeleteMapping("/libraries/{id}")
-    public boolean deleteLibrary(@PathVariable String id) {
-        return libraryService.deleteLibrary(id);
-    }
+    public boolean deleteLibrary(@PathVariable String id) { return libraryService.deleteLibrary(id); }
 
     @GetMapping("/members")
     public List<Member> members(@RequestParam(required = false) String libraryId) {
-        if (libraryId == null) {
-            return libraryService.findAllMembers();
-        }
+        if (libraryId == null) return libraryService.findAllMembers();
         return libraryService.findMembersByLibrary(libraryId);
     }
 
     @GetMapping("/members/{id}")
-    public Member member(@PathVariable String id) {
-        return libraryService.findMember(id);
-    }
+    public Member member(@PathVariable String id) { return libraryService.findMember(id); }
 
     @PostMapping("/members")
-    public Member createMember(@RequestBody Member member) {
-        return libraryService.registerMember(member);
-    }
+    public Member createMember(@RequestBody Member member) { return libraryService.registerMember(member); }
 
     @DeleteMapping("/members/{id}")
-    public boolean deleteMember(@PathVariable String id) {
-        return libraryService.deleteMember(id);
-    }
+    public boolean deleteMember(@PathVariable String id) { return libraryService.deleteMember(id); }
 
     @GetMapping("/publications")
-    public List<Publication> publications() {
-        return catalogService.findAllPublications();
-    }
+    public List<Publication> publications() { return catalogService.findAllPublications(); }
 
     @GetMapping("/publications/{id}")
-    public Publication publication(@PathVariable String id) {
-        return catalogService.findPublication(id);
-    }
+    public Publication publication(@PathVariable String id) { return catalogService.findPublication(id); }
 
     @DeleteMapping("/publications/{id}")
-    public boolean deletePublication(@PathVariable String id) {
-        return catalogService.deletePublication(id);
-    }
+    public boolean deletePublication(@PathVariable String id) { return catalogService.deletePublication(id); }
 
     @GetMapping("/books")
-    public List<BookDetails> books() {
-        return catalogService.findAllBooks();
-    }
+    public List<BookDetails> books() { return catalogService.findAllBooks(); }
 
     @PostMapping("/books")
     public BookDetails createBook(@RequestBody BookDetails book) { return catalogService.createBook(book); }
 
     @GetMapping("/magazines")
-    public List<MagazineDetails> magazines() {
-        return catalogService.findAllMagazines();
-    }
+    public List<MagazineDetails> magazines() { return catalogService.findAllMagazines(); }
 
     @PostMapping("/magazines")
     public MagazineDetails createMagazine(@RequestBody MagazineDetails magazine) { return catalogService.createMagazine(magazine); }
 
     @GetMapping("/items")
     public List<ReadableItem> items(@RequestParam(required = false) ReadableItem.Status status) {
-        if (status == null) {
-            return catalogService.findAllItems();
-        }
+        if (status == null) return catalogService.findAllItems();
         return catalogService.findItemsByStatus(status);
     }
 
     @GetMapping("/items/{id}")
-    public ReadableItem item(@PathVariable String id) {
-        return catalogService.findItem(id);
-    }
+    public ReadableItem item(@PathVariable String id) { return catalogService.findItem(id); }
 
     @PostMapping("/items")
-    public ReadableItem createItem(@RequestBody ReadableItem item, @RequestParam String libraryId) {
-        return catalogService.addCopy(item, libraryId);
-    }
+    public ReadableItem createItem(@RequestBody ReadableItem item, @RequestParam String libraryId) { return catalogService.addCopy(item, libraryId); }
 
     @DeleteMapping("/items/{id}")
-    public boolean deleteItem(@PathVariable String id) {
-        return catalogService.deleteItem(id);
-    }
+    public boolean deleteItem(@PathVariable String id) { return catalogService.deleteItem(id); }
 
     @GetMapping("/authors")
-    public List<Author> authors() {
-        return catalogService.findAllAuthors();
-    }
+    public List<Author> authors() { return catalogService.findAllAuthors(); }
 
     @GetMapping("/authors/{id}")
-    public Author author(@PathVariable String id) {
-        return catalogService.findAuthor(id);
-    }
+    public Author author(@PathVariable String id) { return catalogService.findAuthor(id); }
 
     @PostMapping("/authors")
     public Author createAuthor(@RequestBody Author author) { return catalogService.createAuthor(author); }
 
     @DeleteMapping("/authors/{id}")
-    public boolean deleteAuthor(@PathVariable String id) {
-        return catalogService.deleteAuthor(id);
-    }
+    public boolean deleteAuthor(@PathVariable String id) { return catalogService.deleteAuthor(id); }
 
     @GetMapping("/book-authors")
-    public List<BookAuthor> links() {
-        return catalogService.findAllLinks();
-    }
+    public List<BookAuthor> links() { return catalogService.findAllLinks(); }
 
     @PostMapping("/book-authors")
-    public BookAuthor link(@RequestParam String bookId, @RequestParam String authorId) {
-        return catalogService.linkAuthor(bookId, authorId);
-    }
+    public BookAuthor link(@RequestParam String bookId, @RequestParam String authorId) { return catalogService.linkAuthor(bookId, authorId); }
 
     @DeleteMapping("/book-authors/{id}")
-    public boolean unlink(@PathVariable String id) {
-        return catalogService.unlinkAuthor(id);
-    }
+    public boolean unlink(@PathVariable String id) { return catalogService.unlinkAuthor(id); }
 
     @GetMapping("/loans")
     public List<Loan> loans(
             @RequestParam(required = false) String memberId,
             @RequestParam(defaultValue = "false") boolean overdue) {
-        if (overdue) {
-            return circulationService.findOverdueLoans();
-        }
-        if (memberId == null) {
-            return circulationService.findAllLoans();
-        }
+        if (overdue) return circulationService.findOverdueLoans();
+        if (memberId == null) return circulationService.findAllLoans();
         return circulationService.findLoansByMember(memberId);
     }
 
     @GetMapping("/loans/{id}")
-    public Loan loan(@PathVariable String id) {
-        return circulationService.findLoan(id);
-    }
+    public Loan loan(@PathVariable String id) { return circulationService.findLoan(id); }
 
     @PostMapping("/loans")
     public Loan borrow(@RequestBody LoanRequest request) {
@@ -227,27 +177,17 @@ public class ApiController {
     }
 
     @PostMapping("/loans/{id}/return")
-    public Loan returnLoan(@PathVariable String id) {
-        return circulationService.returnLoan(id);
-    }
+    public Loan returnLoan(@PathVariable String id) { return circulationService.returnLoan(id); }
 
     @GetMapping("/reservations")
-    public List<Reservation> reservations() {
-        return circulationService.findAllReservations();
-    }
+    public List<Reservation> reservations() { return circulationService.findAllReservations(); }
 
     @GetMapping("/reservations/{id}")
-    public Reservation reservation(@PathVariable String id) {
-        return circulationService.findReservation(id);
-    }
+    public Reservation reservation(@PathVariable String id) { return circulationService.findReservation(id); }
 
     @PostMapping("/reservations")
-    public Reservation reserve(@RequestParam String memberId, @RequestParam String itemId) {
-        return circulationService.reserve(memberId, itemId);
-    }
+    public Reservation reserve(@RequestParam String memberId, @RequestParam String itemId) { return circulationService.reserve(memberId, itemId); }
 
     @PostMapping("/reservations/{id}/cancel")
-    public Reservation cancel(@PathVariable String id) {
-        return circulationService.cancelReservation(id);
-    }
+    public Reservation cancel(@PathVariable String id) { return circulationService.cancelReservation(id); }
 }
