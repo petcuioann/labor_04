@@ -27,12 +27,7 @@ public class MemberWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("member", new Member());
-        model.addAttribute("libraries", libraryService.findAllLibraries());
-        model.addAttribute("editMode", false);
-        return "member/form";
-    }
+    public String showCreateForm(Model model) { return populateFormModel(model, new Member(), false); }
 
     @PostMapping
     public String createMember(@ModelAttribute("member") Member member) {
@@ -53,10 +48,7 @@ public class MemberWebController {
     public String showEditForm(@PathVariable String id, Model model) {
         Member member = libraryService.findMember(id);
         if (member == null) return "redirect:/members";
-        model.addAttribute("member", member);
-        model.addAttribute("libraries", libraryService.findAllLibraries());
-        model.addAttribute("editMode", true);
-        return "member/form";
+        return populateFormModel(model, member, true);
     }
 
     @PostMapping("/{id}/edit")
@@ -73,5 +65,12 @@ public class MemberWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/members";
+    }
+
+    private String populateFormModel(Model model, Member member, boolean editMode) {
+        model.addAttribute("member", member);
+        model.addAttribute("libraries", libraryService.findAllLibraries());
+        model.addAttribute("editMode", editMode);
+        return "member/form";
     }
 }

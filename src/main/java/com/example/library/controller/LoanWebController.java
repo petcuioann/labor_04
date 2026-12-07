@@ -39,14 +39,7 @@ public class LoanWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("loan", new Loan());
-        model.addAttribute("members", libraryService.findAllMembers());
-        model.addAttribute("availableItems", catalogService.findItemsByStatus(ReadableItem.Status.AVAILABLE));
-        model.addAttribute("defaultDueDate", LocalDate.now().plusDays(14));
-        model.addAttribute("editMode", false);
-        return "loan/form";
-    }
+    public String showCreateForm(Model model) { return populateFormModel(model, new Loan(), false); }
 
     @PostMapping
     public String createLoan(
@@ -75,10 +68,7 @@ public class LoanWebController {
     public String showEditForm(@PathVariable String id, Model model) {
         Loan loan = circulationService.findLoan(id);
         if (loan == null) return "redirect:/loans";
-        model.addAttribute("loan", loan);
-        model.addAttribute("members", libraryService.findAllMembers());
-        model.addAttribute("editMode", true);
-        return "loan/form";
+        return populateFormModel(model, loan, true);
     }
 
     @PostMapping("/{id}/edit")
@@ -111,5 +101,16 @@ public class LoanWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/loans";
+    }
+
+    private String populateFormModel(Model model, Loan loan, boolean editMode) {
+        model.addAttribute("loan", loan);
+        model.addAttribute("members", libraryService.findAllMembers());
+        if (!editMode) {
+            model.addAttribute("availableItems", catalogService.findItemsByStatus(ReadableItem.Status.AVAILABLE));
+            model.addAttribute("defaultDueDate", LocalDate.now().plusDays(14));
+        }
+        model.addAttribute("editMode", editMode);
+        return "loan/form";
     }
 }

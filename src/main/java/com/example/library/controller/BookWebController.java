@@ -33,13 +33,7 @@ public class BookWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("book", new BookDetails());
-        model.addAttribute("authors", catalogService.findAllAuthors());
-        model.addAttribute("selectedAuthorId", "");
-        model.addAttribute("editMode", false);
-        return "book/form";
-    }
+    public String showCreateForm(Model model) { return populateFormModel(model, new BookDetails(), "", false); }
 
     @PostMapping
     public String createBook(
@@ -54,13 +48,8 @@ public class BookWebController {
     public String showDetails(@PathVariable String id, Model model) {
         Publication pub = catalogService.findPublication(id);
         if (!(pub instanceof BookDetails book)) return "redirect:/books";
-        List<Author> authors = new ArrayList<>();
-        for (BookAuthor link : book.getBookAuthors()) {
-            Author author = catalogService.findAuthor(link.getAuthorId());
-            if (author != null) authors.add(author);
-        }
         model.addAttribute("book", book);
-        model.addAttribute("authors", authors);
+        model.addAttribute("authors", resolveBookAuthors(book));
         return "book/details";
     }
 
@@ -68,14 +57,8 @@ public class BookWebController {
     public String showEditForm(@PathVariable String id, Model model) {
         Publication pub = catalogService.findPublication(id);
         if (!(pub instanceof BookDetails book)) return "redirect:/books";
-        String selectedAuthorId = book.getBookAuthors().isEmpty()
-                ? ""
-                : book.getBookAuthors().get(0).getAuthorId();
-        model.addAttribute("book", book);
-        model.addAttribute("authors", catalogService.findAllAuthors());
-        model.addAttribute("selectedAuthorId", selectedAuthorId);
-        model.addAttribute("editMode", true);
-        return "book/form";
+        String selectedAuthorId = book.getBookAuthors().isEmpty() ? "" : book.getBookAuthors().get(0).getAuthorId();
+        return populateFormModel(model, book, selectedAuthorId, true);
     }
 
     @PostMapping("/{id}/edit")
@@ -96,5 +79,22 @@ public class BookWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/books";
+    }
+
+    private String populateFormModel(Model model, BookDetails book, String selectedAuthorId, boolean editMode) {
+        model.addAttribute("book", book);
+        model.addAttribute("authors", catalogService.findAllAuthors());
+        model.addAttribute("selectedAuthorId", selectedAuthorId);
+        model.addAttribute("editMode", editMode);
+        return "book/form";
+    }
+
+    private List<Author> resolveBookAuthors(BookDetails book) {
+        List<Author> authors = new ArrayList<>();
+        for (BookAuthor link : book.getBookAuthors()) {
+            Author author = catalogService.findAuthor(link.getAuthorId());
+            if (author != null) authors.add(author);
+        }
+        return authors;
     }
 }

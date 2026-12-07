@@ -38,15 +38,7 @@ public class ItemWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("item", new ReadableItem());
-        model.addAttribute("publications", catalogService.findAllPublications());
-        model.addAttribute("libraries", libraryService.findAllLibraries());
-        model.addAttribute("selectedLibraryId", "");
-        model.addAttribute("statuses", ReadableItem.Status.values());
-        model.addAttribute("editMode", false);
-        return "item/form";
-    }
+    public String showCreateForm(Model model) { return populateFormModel(model, new ReadableItem(), "", false); }
 
     @PostMapping
     public String createItem(
@@ -61,17 +53,11 @@ public class ItemWebController {
         ReadableItem item = catalogService.findItem(id);
         if (item == null) return "redirect:/items";
         String libraryId = catalogService.findLibraryIdForItem(id);
-        List<Loan> itemLoans = new ArrayList<>();
-        for (Loan loan : circulationService.findAllLoans())
-            if (loan.getItems().stream().anyMatch(i -> id.equals(i.getId()))) itemLoans.add(loan);
-        List<Reservation> itemReservations = new ArrayList<>();
-        for (Reservation res : circulationService.findAllReservations())
-            if (id.equals(res.getReadableItemId())) itemReservations.add(res);
         model.addAttribute("item", item);
         model.addAttribute("library", libraryId != null ? libraryService.findLibrary(libraryId) : null);
         model.addAttribute("publication", catalogService.findPublication(item.getPublicationId()));
-        model.addAttribute("loans", itemLoans);
-        model.addAttribute("reservations", itemReservations);
+        model.addAttribute("loans", findLoansForItem(id));
+        model.addAttribute("reservations", findReservationsForItem(id));
         return "item/details";
     }
 
@@ -79,13 +65,7 @@ public class ItemWebController {
     public String showEditForm(@PathVariable String id, Model model) {
         ReadableItem item = catalogService.findItem(id);
         if (item == null) return "redirect:/items";
-        model.addAttribute("item", item);
-        model.addAttribute("publications", catalogService.findAllPublications());
-        model.addAttribute("libraries", libraryService.findAllLibraries());
-        model.addAttribute("selectedLibraryId", catalogService.findLibraryIdForItem(id));
-        model.addAttribute("statuses", ReadableItem.Status.values());
-        model.addAttribute("editMode", true);
-        return "item/form";
+        return populateFormModel(model, item, catalogService.findLibraryIdForItem(id), true);
     }
 
     @PostMapping("/{id}/edit")
@@ -106,5 +86,29 @@ public class ItemWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/items";
+    }
+
+    private String populateFormModel(Model model, ReadableItem item, String selectedLibraryId, boolean editMode) {
+        model.addAttribute("item", item);
+        model.addAttribute("publications", catalogService.findAllPublications());
+        model.addAttribute("libraries", libraryService.findAllLibraries());
+        model.addAttribute("selectedLibraryId", selectedLibraryId);
+        model.addAttribute("statuses", ReadableItem.Status.values());
+        model.addAttribute("editMode", editMode);
+        return "item/form";
+    }
+
+    private List<Loan> findLoansForItem(String itemId) {
+        List<Loan> result = new ArrayList<>();
+        for (Loan loan : circulationService.findAllLoans())
+            if (loan.getItems().stream().anyMatch(i -> itemId.equals(i.getId()))) result.add(loan);
+        return result;
+    }
+
+    private List<Reservation> findReservationsForItem(String itemId) {
+        List<Reservation> result = new ArrayList<>();
+        for (Reservation res : circulationService.findAllReservations())
+            if (itemId.equals(res.getReadableItemId())) result.add(res);
+        return result;
     }
 }

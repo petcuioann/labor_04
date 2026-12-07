@@ -37,14 +37,7 @@ public class ReservationWebController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("reservation", new Reservation());
-        model.addAttribute("members", libraryService.findAllMembers());
-        model.addAttribute("availableItems", catalogService.findItemsByStatus(ReadableItem.Status.AVAILABLE));
-        model.addAttribute("statuses", Reservation.Status.values());
-        model.addAttribute("editMode", false);
-        return "reservation/form";
-    }
+    public String showCreateForm(Model model) { return populateFormModel(model, new Reservation(), false); }
 
     @PostMapping
     public String createReservation(
@@ -74,12 +67,7 @@ public class ReservationWebController {
     public String showEditForm(@PathVariable String id, Model model) {
         Reservation reservation = circulationService.findReservation(id);
         if (reservation == null) return "redirect:/reservations";
-        model.addAttribute("reservation", reservation);
-        model.addAttribute("members", libraryService.findAllMembers());
-        model.addAttribute("availableItems", catalogService.findAllItems());
-        model.addAttribute("statuses", Reservation.Status.values());
-        model.addAttribute("editMode", true);
-        return "reservation/form";
+        return populateFormModel(model, reservation, true);
     }
 
     @PostMapping("/{id}/edit")
@@ -110,5 +98,16 @@ public class ReservationWebController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/reservations";
+    }
+
+    private String populateFormModel(Model model, Reservation reservation, boolean editMode) {
+        model.addAttribute("reservation", reservation);
+        model.addAttribute("members", libraryService.findAllMembers());
+        model.addAttribute("availableItems", editMode
+                ? catalogService.findAllItems()
+                : catalogService.findItemsByStatus(ReadableItem.Status.AVAILABLE));
+        model.addAttribute("statuses", Reservation.Status.values());
+        model.addAttribute("editMode", editMode);
+        return "reservation/form";
     }
 }
